@@ -1,10 +1,12 @@
-import { useQuery, useMutation } from "convex/react";
+import { useMutation } from "convex/react";
+import { useQuery } from "@tanstack/react-query";
 import { api } from "../../convex/_generated/api";
 import { Id } from "../../convex/_generated/dataModel";
 import { useClerk } from "@clerk/clerk-react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "./ui/button";
+import { convexQuery } from "@convex-dev/react-query";
 import {
   Sidebar,
   SidebarContent,
@@ -42,12 +44,15 @@ function useCurrentSpreadsheetId() {
 export default function AppSidebar() {
   const navigate = useNavigate();
   const currentSpreadsheetId = useCurrentSpreadsheetId();
-  
+
   const { signOut } = useClerk();
-  const spreadsheets = useQuery(api.spreadsheetState.list) || [];
+  // Use React Query with convexQuery for SSR hydration, while maintaining client-side reactivity
+  const { data: spreadsheets = [] } = useQuery(
+    convexQuery(api.spreadsheetState.list, {})
+  );
   const createSpreadsheet = useMutation(api.spreadsheetState.create);
   const deleteSpreadsheet = useMutation(api.spreadsheetState.remove);
-  
+
   const [newSpreadsheetName, setNewSpreadsheetName] = useState<string>("");
   const [showNewDialog, setShowNewDialog] = useState(false);
 
@@ -72,15 +77,17 @@ export default function AppSidebar() {
   const handleDeleteSpreadsheet = async (id: Id<"spreadsheets">) => {
     try {
       await deleteSpreadsheet({ id });
-      // If we deleted the current spreadsheet, navigate to first available or create new one
+      // If we deleted the current spreadsheet, navigate to first available or home
       if (id === currentSpreadsheetId) {
         const remaining = spreadsheets.filter((s) => s._id !== id);
         if (remaining.length > 0) {
-          navigate({ to: "/s/$spreadsheetId", params: { spreadsheetId: remaining[0]._id } });
+          navigate({
+            to: "/s/$spreadsheetId",
+            params: { spreadsheetId: remaining[0]._id },
+          });
         } else {
-          // No spreadsheets left, create a new one and navigate to it
-          const newId = await createSpreadsheet({ name: "New Spreadsheet" });
-          navigate({ to: "/s/$spreadsheetId", params: { spreadsheetId: newId } });
+          // No spreadsheets left, redirect to home
+          navigate({ to: "/" });
         }
       }
     } catch (error) {
@@ -200,4 +207,3 @@ export default function AppSidebar() {
     </>
   );
 }
-

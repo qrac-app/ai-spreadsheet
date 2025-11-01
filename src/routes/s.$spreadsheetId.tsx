@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { api } from "../../convex/_generated/api";
 import { Id } from "../../convex/_generated/dataModel";
 import Spreadsheet from "../components/spreadsheet";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { convexQuery } from "@convex-dev/react-query";
 
 export const Route = createFileRoute("/s/$spreadsheetId")({
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/s/$spreadsheetId")({
 
 function SpreadsheetPage() {
   const { spreadsheetId } = Route.useParams();
-  const { data: spreadsheet } = useSuspenseQuery(
+  const { data: spreadsheet } = useQuery(
     convexQuery(api.spreadsheetState.get, {
       id: spreadsheetId as Id<"spreadsheets">,
     })

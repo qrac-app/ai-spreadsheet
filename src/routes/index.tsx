@@ -1,5 +1,4 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { SignInButton } from "@clerk/clerk-react";
 import {
   Authenticated,
   Unauthenticated,
@@ -11,7 +10,9 @@ import { api } from "../../convex/_generated/api";
 import { Button } from "../components/ui/button";
 import { useEffect, useState } from "react";
 
-export const Route = createFileRoute("/")({ component: Home });
+export const Route = createFileRoute("/")({
+  component: Home,
+});
 
 function Home() {
   return (
@@ -50,8 +51,19 @@ function HomeRedirect() {
   const createSpreadsheet = useMutation(api.spreadsheetState.create);
   const [isCreating, setIsCreating] = useState(false);
 
+  const handleCreateFirstSpreadsheet = async () => {
+    setIsCreating(true);
+    try {
+      const id = await createSpreadsheet({ name: "New Spreadsheet" });
+      navigate({ to: "/s/$spreadsheetId", params: { spreadsheetId: id } });
+    } catch (error) {
+      console.error("Error creating initial spreadsheet:", error);
+      setIsCreating(false);
+    }
+  };
+
   useEffect(() => {
-    if (spreadsheets === undefined || isCreating) {
+    if (spreadsheets === undefined) {
       return;
     }
 
@@ -61,23 +73,36 @@ function HomeRedirect() {
         to: "/s/$spreadsheetId",
         params: { spreadsheetId: spreadsheets[0]._id },
       });
-    } else {
-      // Create a new spreadsheet and redirect
-      setIsCreating(true);
-      createSpreadsheet({ name: "New Spreadsheet" })
-        .then((id) => {
-          navigate({ to: "/s/$spreadsheetId", params: { spreadsheetId: id } });
-        })
-        .catch((error) => {
-          console.error("Error creating initial spreadsheet:", error);
-          setIsCreating(false);
-        });
     }
-  }, [spreadsheets, createSpreadsheet, isCreating, navigate]);
+  }, [spreadsheets, navigate]);
 
-  return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="text-muted-foreground">Loading...</div>
-    </div>
-  );
+  if (spreadsheets === undefined) {
+    return (
+      <div className="flex min-h-screen items-center justify-center w-full mx-auto">
+        <div className="text-muted-foreground">Loading...</div>
+      </div>
+    );
+  }
+
+  if (spreadsheets.length === 0) {
+    return (
+      <div className="flex min-h-screen items-center justify-center w-full">
+        <div className="flex flex-col items-center gap-4">
+          <h1 className="text-3xl font-bold">AI Spreadsheet</h1>
+          <p className="text-muted-foreground">
+            Create your first spreadsheet to get started
+          </p>
+          <Button
+            onClick={handleCreateFirstSpreadsheet}
+            disabled={isCreating}
+            size="lg"
+          >
+            {isCreating ? "Creating..." : "Create Your First Spreadsheet"}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
 }
