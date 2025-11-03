@@ -6,6 +6,10 @@ import { cn } from "../../../lib/utils";
 import { getStatusBadge, getCellClassName } from "../utils/cell-utils";
 import type { Cell } from "../types";
 import React from "react";
+import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 
 interface TableCellProps {
   value: string;
@@ -30,6 +34,17 @@ export function TableCell({
   canDelete,
   onDragStart,
 }: TableCellProps) {
+  const markdownComponents: Components = {
+    a: ({ node, ...props }) => (
+      <a
+        {...props}
+        className="text-blue-500 hover:text-blue-700 underline"
+        target="_blank"
+        rel="noopener noreferrer"
+      />
+    ),
+  };
+
   return (
     <UITableCell
       className={cn(
@@ -81,7 +96,13 @@ export function TableCell({
               overflowWrap: "break-word",
             }}
           >
-            <span>{value}</span>
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm, remarkMath]}
+              rehypePlugins={[rehypeKatex]}
+              components={markdownComponents}
+            >
+              {value}
+            </ReactMarkdown>
           </div>
         </div>
       )}
