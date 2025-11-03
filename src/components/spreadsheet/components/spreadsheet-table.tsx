@@ -5,18 +5,21 @@ import { TableCell } from "./table-cell";
 import { getCellValue, getCellStatus } from "../utils/cell-utils";
 import type { SpreadsheetRow } from "../types";
 import type { Cell } from "../types";
+import { Id } from "../../../../convex/_generated/dataModel";
 
 interface SpreadsheetTableProps {
   headers: string[];
   rows: SpreadsheetRow[];
   columnWidths: number[];
   cellMap: Map<string, Cell>;
+  spreadsheetId: Id<"spreadsheets">;
   draggedColumnIndex: number | null;
   dragOverColumnIndex: number | null;
   draggedRowIndex: number | null;
   dragOverRowIndex: number | null;
   onHeaderChange: (colIndex: number, value: string) => void;
   onDeleteColumn: (colIndex: number) => void;
+  onClearColumn: (colIndex: number) => void;
   onUpdateEntityName: (rowIndex: number, value: string) => void;
   onDeleteRow: (rowIndex: number) => void;
   onColumnDragStart: (e: React.DragEvent, colIndex: number) => void;
@@ -35,12 +38,14 @@ export function SpreadsheetTable({
   rows,
   columnWidths,
   cellMap,
+  spreadsheetId,
   draggedColumnIndex,
   dragOverColumnIndex,
   draggedRowIndex,
   dragOverRowIndex,
   onHeaderChange,
   onDeleteColumn,
+  onClearColumn,
   onUpdateEntityName,
   onDeleteRow,
   onColumnDragStart,
@@ -72,6 +77,7 @@ export function SpreadsheetTable({
                 canDelete={headers.length > 1}
                 onHeaderChange={onHeaderChange}
                 onDelete={onDeleteColumn}
+                onClearColumn={onClearColumn}
                 onDragStart={onColumnDragStart}
                 onDragEnd={onColumnDragEnd}
                 onDragOver={onColumnDragOver}
@@ -81,7 +87,7 @@ export function SpreadsheetTable({
             ))}
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <TableBody className="[&_tr:last-child]:border-b">
           {rows.map((row) => (
             <TableRow
               key={row.rowIndex}
@@ -129,6 +135,9 @@ export function SpreadsheetTable({
                     onDragStart={(e) => {
                       if (!isEditable) e.stopPropagation();
                     }}
+                    rowIndex={row.rowIndex}
+                    colIndex={colIndex}
+                    spreadsheetId={spreadsheetId}
                   />
                 );
               })}

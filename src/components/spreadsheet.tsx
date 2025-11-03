@@ -1,4 +1,6 @@
 import { useState, useRef } from "react";
+import { useMutation } from "convex/react";
+import { api } from "../../convex/_generated/api";
 import { Id } from "../../convex/_generated/dataModel";
 import { SidebarInset } from "./ui/sidebar";
 import { SpreadsheetHeader } from "./spreadsheet/components/spreadsheet-header";
@@ -34,6 +36,7 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
   });
 
   const dragAndDrop = useDragAndDrop(
+    currentSpreadsheetId,
     headers,
     rows,
     setHeaders,
@@ -43,6 +46,18 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
   );
 
   const { handleResizeStart } = useColumnResize(columnWidths, setColumnWidths);
+  const clearColumn = useMutation(api.cells.clearColumn);
+
+  const handleClearColumn = async (colIndex: number) => {
+    try {
+      await clearColumn({
+        spreadsheetId: currentSpreadsheetId,
+        col: colIndex,
+      });
+    } catch (error) {
+      console.error("Error clearing column:", error);
+    }
+  };
 
   const addRow = () => {
     const newRowIndex =
@@ -152,12 +167,14 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
           rows={rows}
           columnWidths={columnWidths}
           cellMap={cellMap}
+          spreadsheetId={currentSpreadsheetId}
           draggedColumnIndex={dragAndDrop.draggedColumnIndex}
           dragOverColumnIndex={dragAndDrop.dragOverColumnIndex}
           draggedRowIndex={dragAndDrop.draggedRowIndex}
           dragOverRowIndex={dragAndDrop.dragOverRowIndex}
           onHeaderChange={updateHeader}
           onDeleteColumn={deleteColumn}
+          onClearColumn={handleClearColumn}
           onUpdateEntityName={updateEntityName}
           onDeleteRow={deleteRow}
           onColumnDragStart={dragAndDrop.handleColumnDragStart}

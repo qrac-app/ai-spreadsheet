@@ -40,7 +40,7 @@ export function SpreadsheetHeader({
         <Input
           value={spreadsheetName}
           onChange={(e) => onNameChange(e.target.value)}
-          className="text-xl! font-bold h-auto border-none bg-transparent shadow-none focus-visible:ring-0"
+          className="text-xl! font-semibold h-auto border-none bg-transparent shadow-none focus-visible:ring-0"
           placeholder="Untitled Spreadsheet"
         />
       </div>
@@ -101,4 +101,3 @@ export function SpreadsheetHeader({
     </header>
   );
 }
-

@@ -1,7 +1,11 @@
 import { useState } from "react";
+import { useMutation } from "convex/react";
+import { api } from "../../../../convex/_generated/api";
+import { Id } from "../../../../convex/_generated/dataModel";
 import type { SpreadsheetRow } from "../types";
 
 export const useDragAndDrop = (
+  spreadsheetId: Id<"spreadsheets">,
   headers: string[],
   rows: SpreadsheetRow[],
   setHeaders: (headers: string[]) => void,
@@ -9,6 +13,36 @@ export const useDragAndDrop = (
   columnWidths: number[],
   setColumnWidths: (widths: number[] | ((prev: number[]) => number[])) => void
 ) => {
+  const reorderColumns = useMutation(
+    api.cells.reorderColumns
+  ).withOptimisticUpdate((localStore, args) => {
+    const { oldIndices, newIndices } = args;
+
+    // Get the current cells from the query
+    const cells = localStore.getQuery(api.cells.getAll, {
+      spreadsheetId,
+    });
+
+    if (cells === undefined) return;
+
+    // Create a mapping of old column index to new column index
+    const columnMapping: Record<number, number> = {};
+    for (let i = 0; i < oldIndices.length; i++) {
+      columnMapping[oldIndices[i]] = newIndices[i];
+    }
+
+    // Update cells with their new column indices
+    const updatedCells = cells.map((cell) => {
+      const newColIndex = columnMapping[cell.col];
+      if (newColIndex !== undefined && newColIndex !== cell.col) {
+        return { ...cell, col: newColIndex };
+      }
+      return cell;
+    });
+
+    // Update the query with the reordered cells
+    localStore.setQuery(api.cells.getAll, { spreadsheetId }, updatedCells);
+  });
   const [draggedColumnIndex, setDraggedColumnIndex] = useState<number | null>(
     null
   );
@@ -40,7 +74,7 @@ export const useDragAndDrop = (
     setDragOverColumnIndex(colIndex);
   };
 
-  const handleColumnDrop = (e: React.DragEvent, dropIndex: number) => {
+  const handleColumnDrop = async (e: React.DragEvent, dropIndex: number) => {
     e.preventDefault();
     if (draggedColumnIndex === null || draggedColumnIndex === dropIndex) {
       setDraggedColumnIndex(null);
@@ -58,6 +92,43 @@ export const useDragAndDrop = (
     const [draggedWidth] = newWidths.splice(draggedColumnIndex, 1);
     newWidths.splice(dropIndex, 0, draggedWidth);
     setColumnWidths(newWidths);
+
+    // Create mapping of old indices to new indices
+    // Build the mapping by tracking which position each old index moves to
+    const oldIndices = headers.map((_, idx) => idx);
+    const newIndices: number[] = [];
+
+    for (let oldIdx = 0; oldIdx < oldIndices.length; oldIdx++) {
+      if (oldIdx === draggedColumnIndex) {
+        // The dragged column goes to dropIndex
+        newIndices.push(dropIndex);
+      } else if (draggedColumnIndex < dropIndex) {
+        // Column dragged right: all columns between dragged and drop shift left
+        if (oldIdx > draggedColumnIndex && oldIdx <= dropIndex) {
+          newIndices.push(oldIdx - 1);
+        } else {
+          newIndices.push(oldIdx);
+        }
+      } else {
+        // Column dragged left: all columns between drop and dragged shift right
+        if (oldIdx >= dropIndex && oldIdx < draggedColumnIndex) {
+          newIndices.push(oldIdx + 1);
+        } else {
+          newIndices.push(oldIdx);
+        }
+      }
+    }
+
+    // Update cell column indices in the database
+    try {
+      await reorderColumns({
+        spreadsheetId,
+        oldIndices,
+        newIndices,
+      });
+    } catch (error) {
+      console.error("Error reordering columns:", error);
+    }
 
     setDraggedColumnIndex(null);
     setDragOverColumnIndex(null);

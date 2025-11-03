@@ -1,7 +1,14 @@
 import { Input } from "../../ui/input";
 import { Button } from "../../ui/button";
 import { TableHead } from "../../ui/table";
-import { GripVertical, X } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "../../ui/dropdown-menu";
+import { GripVertical, X, MoreVertical, Trash2 } from "lucide-react";
 import { cn } from "../../../lib/utils";
 
 interface TableHeaderCellProps {
@@ -13,6 +20,7 @@ interface TableHeaderCellProps {
   canDelete: boolean;
   onHeaderChange: (colIndex: number, value: string) => void;
   onDelete: (colIndex: number) => void;
+  onClearColumn: (colIndex: number) => void;
   onDragStart: (e: React.DragEvent, colIndex: number) => void;
   onDragEnd: (e: React.DragEvent) => void;
   onDragOver: (e: React.DragEvent, colIndex: number) => void;
@@ -29,6 +37,7 @@ export function TableHeaderCell({
   canDelete,
   onHeaderChange,
   onDelete,
+  onClearColumn,
   onDragStart,
   onDragEnd,
   onDragOver,
@@ -64,17 +73,45 @@ export function TableHeaderCell({
           placeholder="Header"
           onDragStart={(e) => e.stopPropagation()}
         />
-        {canDelete && (
-          <Button
-            onClick={() => onDelete(colIndex)}
-            variant="ghost"
-            size="icon"
-            className="h-6 w-6 opacity-0 group-hover/header:opacity-100 hover:bg-destructive/10 hover:text-destructive transition-opacity"
-            title="Delete Column"
-          >
-            <X className="size-3" />
-          </Button>
-        )}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 opacity-0 group-hover/header:opacity-100 transition-opacity"
+              title="Column Options"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <MoreVertical className="size-3" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem
+              onClick={(e) => {
+                e.stopPropagation();
+                onClearColumn(colIndex);
+              }}
+            >
+              <Trash2 className="size-4" />
+              Clear Column
+            </DropdownMenuItem>
+            {canDelete && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(colIndex);
+                  }}
+                >
+                  <X className="size-4" />
+                  Delete Column
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
       {/* Resize handle */}
       <div

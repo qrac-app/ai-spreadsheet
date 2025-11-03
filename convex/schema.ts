@@ -31,6 +31,7 @@ export default defineSchema({
     entityName: v.string(),
     property: v.string(),
     error: v.optional(v.string()),
+    threadId: v.optional(v.string()),
   })
     .index("by_status", ["status"])
     .index("by_row_col", ["row", "col"])
