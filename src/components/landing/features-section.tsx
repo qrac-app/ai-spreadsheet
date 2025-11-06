@@ -4,7 +4,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "./ui/card";
+} from "../ui/card";
 import { Zap, Search, Database, BarChart3, Globe, CheckCircle2 } from "lucide-react";
 
 const features = [

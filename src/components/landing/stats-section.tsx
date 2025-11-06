@@ -1,4 +1,4 @@
-import { Card } from "./ui/card";
+import { Card } from "../ui/card";
 
 const stats = [
   { value: "10K+", label: "Active Users" },

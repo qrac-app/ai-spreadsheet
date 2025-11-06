@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { Button } from "./ui/button";
+import { SidebarInset } from "./ui/sidebar";
 import { useEffect, useState } from "react";
 
 export function HomeRedirect() {
@@ -37,29 +38,33 @@ export function HomeRedirect() {
 
   if (spreadsheets === undefined) {
     return (
-      <div className="flex min-h-screen items-center justify-center w-full mx-auto">
-        <div className="text-muted-foreground">Loading...</div>
-      </div>
+      <SidebarInset>
+        <div className="flex min-h-screen items-center justify-center w-full mx-auto">
+          <div className="text-muted-foreground">Loading...</div>
+        </div>
+      </SidebarInset>
     );
   }
 
   if (spreadsheets.length === 0) {
     return (
-      <div className="flex min-h-screen items-center justify-center w-full">
-        <div className="flex flex-col items-center gap-4">
-          <h1 className="text-3xl font-bold">AI Spreadsheet</h1>
-          <p className="text-muted-foreground">
-            Create your first spreadsheet to get started
-          </p>
-          <Button
-            onClick={handleCreateFirstSpreadsheet}
-            disabled={isCreating}
-            size="lg"
-          >
-            {isCreating ? "Creating..." : "Create Your First Spreadsheet"}
-          </Button>
+      <SidebarInset>
+        <div className="flex min-h-screen items-center justify-center w-full">
+          <div className="flex flex-col items-center gap-4">
+            <h1 className="text-3xl font-bold">AI Spreadsheet</h1>
+            <p className="text-muted-foreground">
+              Create your first spreadsheet to get started
+            </p>
+            <Button
+              onClick={handleCreateFirstSpreadsheet}
+              disabled={isCreating}
+              size="lg"
+            >
+              {isCreating ? "Creating..." : "Create Your First Spreadsheet"}
+            </Button>
+          </div>
         </div>
-      </div>
+      </SidebarInset>
     );
   }
 

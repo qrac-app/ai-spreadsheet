@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../../ui/dropdown-menu";
-import { GripVertical, X, MoreVertical, Trash2 } from "lucide-react";
+import { GripVertical, X, ChevronDown, Trash2 } from "lucide-react";
 import { cn } from "../../../lib/utils";
 
 interface TableHeaderCellProps {
@@ -78,11 +78,11 @@ export function TableHeaderCell({
             <Button
               variant="ghost"
               size="icon"
-              className="h-6 w-6 opacity-0 group-hover/header:opacity-100 transition-opacity"
+              className="h-6 w-6"
               title="Column Options"
               onClick={(e) => e.stopPropagation()}
             >
-              <MoreVertical className="size-3" />
+              <ChevronDown className="size-3" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">

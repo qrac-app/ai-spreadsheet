@@ -4,12 +4,15 @@ import { SidebarProvider } from "../components/ui/sidebar";
 import AppSidebar from "../components/app-sidebar";
 import { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext } from "@tanstack/react-router";
+import { getThemeServerFn } from "../lib/theme";
+import { ThemeProvider } from "../components/theme-provider";
 
 import appCss from "../styles.css?url";
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
 }>()({
+  loader: () => getThemeServerFn(),
   head: () => ({
     meta: [
       {
@@ -48,13 +51,21 @@ export const Route = createRootRouteWithContext<{
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const theme = Route.useLoaderData();
   return (
-    <html lang="en" style={{ scrollBehavior: "smooth" }}>
+    <html
+      className={theme}
+      lang="en"
+      style={{ scrollBehavior: "smooth" }}
+      suppressHydrationWarning
+    >
       <head>
         <HeadContent />
       </head>
       <body>
-        <AuthenticatedLayout>{children}</AuthenticatedLayout>
+        <ThemeProvider theme={theme}>
+          <AuthenticatedLayout>{children}</AuthenticatedLayout>
+        </ThemeProvider>
         <Scripts />
       </body>
     </html>

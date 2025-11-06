@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Button } from "./ui/button";
+import { Button } from "../ui/button";
 import { ArrowRight } from "lucide-react";
 
 export function CtaSection() {
@@ -36,4 +36,3 @@ export function CtaSection() {
     </section>
   );
 }
-

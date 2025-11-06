@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { Button } from "./ui/button";
+import { Button } from "../ui/button";
 import { Sparkles, ArrowRight } from "lucide-react";
-import { TextEffect } from "./ui/text-effect";
-import { AnimatedGroup } from "./ui/animated-group";
+import { TextEffect } from "../ui/text-effect";
+import { AnimatedGroup } from "../ui/animated-group";
 
 const transitionVariants = {
   item: {

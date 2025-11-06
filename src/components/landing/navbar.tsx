@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { Button } from "./ui/button";
+import { Button } from "../ui/button";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "../theme-toggle";
 
 export function Navbar() {
   const [menuState, setMenuState] = useState(false);
@@ -106,6 +107,7 @@ export function Navbar() {
                 </ul>
               </div>
               <div className="flex w-full flex-col space-y-3 sm:flex-row sm:gap-3 sm:space-y-0 md:w-fit">
+                <ThemeToggle />
                 <Button
                   asChild
                   variant="outline"

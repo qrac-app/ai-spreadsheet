@@ -2,7 +2,7 @@ import { useMutation } from "convex/react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../convex/_generated/api";
 import { Id } from "../../convex/_generated/dataModel";
-import { useClerk } from "@clerk/clerk-react";
+import { useClerk, useUser } from "@clerk/clerk-react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "./ui/button";
@@ -13,12 +13,13 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuAction,
-  SidebarRail,
+  useSidebar,
 } from "./ui/sidebar";
 import {
   Dialog,
@@ -29,7 +30,24 @@ import {
   DialogTitle,
 } from "./ui/dialog";
 import { Input } from "./ui/input";
-import { Plus, FileSpreadsheet, Trash2, LogOut } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
+import {
+  Plus,
+  FileSpreadsheet,
+  Trash2,
+  LogOut,
+  ChevronsUpDown,
+  Moon,
+  Sun,
+} from "lucide-react";
+import { useTheme } from "./theme-provider";
 
 // Helper to get spreadsheetId from route - can be on /s/$spreadsheetId or other routes
 function useCurrentSpreadsheetId() {
@@ -46,6 +64,9 @@ export default function AppSidebar() {
   const currentSpreadsheetId = useCurrentSpreadsheetId();
 
   const { signOut } = useClerk();
+  const { user } = useUser();
+  const { isMobile } = useSidebar();
+  const { theme, setTheme } = useTheme();
   // Use React Query with convexQuery for SSR hydration, while maintaining client-side reactivity
   const { data: spreadsheets = [] } = useQuery(
     convexQuery(api.spreadsheetState.list, {})
@@ -97,28 +118,41 @@ export default function AppSidebar() {
 
   return (
     <>
-      <Sidebar collapsible="offcanvas">
+      <Sidebar variant="inset">
         <SidebarHeader>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-semibold">Spreadsheets</h2>
-          </div>
-          <Button
-            onClick={() => {
-              setNewSpreadsheetName("");
-              setShowNewDialog(true);
-            }}
-            variant="outline"
-            size="sm"
-            className="w-full"
-          >
-            <Plus className="mr-2 size-4" />
-            New Spreadsheet
-          </Button>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton size="lg">
+                <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
+                  <FileSpreadsheet className="size-4" />
+                </div>
+                <div className="grid flex-1 text-left text-sm leading-tight">
+                  <span className="truncate font-medium">AI Spreadsheet</span>
+                  <span className="truncate text-xs">Your Workspace</span>
+                </div>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
+            <div className="flex items-center justify-between px-2 py-1">
+              <SidebarGroupLabel>Spreadsheets</SidebarGroupLabel>
+              <Button
+                onClick={() => {
+                  setNewSpreadsheetName("");
+                  setShowNewDialog(true);
+                }}
+                variant="ghost"
+                size="icon"
+                className="h-6 w-6"
+              >
+                <Plus className="size-4" />
+                <span className="sr-only">New Spreadsheet</span>
+              </Button>
+            </div>
             {spreadsheets.length === 0 ? (
-              <div className="text-sm text-muted-foreground text-center py-8">
+              <div className="text-sm text-muted-foreground text-center py-8 px-2">
                 No spreadsheets yet
               </div>
             ) : (
@@ -156,17 +190,96 @@ export default function AppSidebar() {
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
-          <Button
-            onClick={() => signOut()}
-            variant="outline"
-            size="sm"
-            className="w-full"
-          >
-            <LogOut className="mr-2 size-4" />
-            Logout
-          </Button>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <SidebarMenuButton
+                    size="lg"
+                    className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                  >
+                    {user?.imageUrl ? (
+                      <img
+                        src={user.imageUrl}
+                        alt={user?.firstName || "User"}
+                        className="aspect-square size-8 rounded-lg object-cover"
+                      />
+                    ) : (
+                      <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
+                        {user?.firstName?.[0] ||
+                          user?.emailAddresses[0]?.emailAddress[0] ||
+                          "U"}
+                      </div>
+                    )}
+                    <div className="grid flex-1 text-left text-sm leading-tight">
+                      <span className="truncate font-medium">
+                        {user?.firstName && user?.lastName
+                          ? `${user.firstName} ${user.lastName}`
+                          : user?.emailAddresses[0]?.emailAddress || "User"}
+                      </span>
+                      <span className="truncate text-xs">
+                        {user?.emailAddresses[0]?.emailAddress || ""}
+                      </span>
+                    </div>
+                    <ChevronsUpDown className="ml-auto size-4" />
+                  </SidebarMenuButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
+                  side={isMobile ? "bottom" : "right"}
+                  align="end"
+                  sideOffset={4}
+                >
+                  <DropdownMenuLabel className="p-0 font-normal">
+                    <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                      {user?.imageUrl ? (
+                        <img
+                          src={user.imageUrl}
+                          alt={user?.firstName || "User"}
+                          className="aspect-square size-8 rounded-lg object-cover"
+                        />
+                      ) : (
+                        <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
+                          {user?.firstName?.[0] ||
+                            user?.emailAddresses[0]?.emailAddress[0] ||
+                            "U"}
+                        </div>
+                      )}
+                      <div className="grid flex-1 text-left text-sm leading-tight">
+                        <span className="truncate font-medium">
+                          {user?.firstName && user?.lastName
+                            ? `${user.firstName} ${user.lastName}`
+                            : user?.emailAddresses[0]?.emailAddress || "User"}
+                        </span>
+                        <span className="truncate text-xs">
+                          {user?.emailAddresses[0]?.emailAddress || ""}
+                        </span>
+                      </div>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() =>
+                      setTheme(theme === "light" ? "dark" : "light")
+                    }
+                  >
+                    {theme === "dark" ? (
+                      <Sun className="size-4" />
+                    ) : (
+                      <Moon className="size-4" />
+                    )}
+                    {theme === "dark" ? "Light mode" : "Dark mode"}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => signOut()}>
+                    <LogOut />
+                    Log out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarFooter>
-        <SidebarRail />
       </Sidebar>
 
       <Dialog open={showNewDialog} onOpenChange={setShowNewDialog}>
