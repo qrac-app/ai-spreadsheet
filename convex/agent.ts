@@ -13,8 +13,8 @@ export const aiAgent = new Agent(components.agent, {
   Respond with only the specific information requested, nothing else.
   Be accurate and very concise. DO NOT try to overexplain or provide additional context.`,
   maxSteps: 5,
-  tools: {
-    webSearch: openai.tools.webSearch({}),
-  },
+  // tools: {
+  //   webSearch: openai.tools.webSearch({}),
+  // },
 });
 

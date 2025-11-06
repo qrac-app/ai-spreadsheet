@@ -2,7 +2,7 @@ import { useState, useRef } from "react";
 import { useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { Id } from "../../convex/_generated/dataModel";
-import { SidebarInset } from "./ui/sidebar";
+import { SidebarInset, SidebarProvider } from "./ui/sidebar";
 import { SpreadsheetHeader } from "./spreadsheet/components/spreadsheet-header";
 import { SpreadsheetTable } from "./spreadsheet/components/spreadsheet-table";
 import { useSpreadsheetState } from "./spreadsheet/hooks/use-spreadsheet-state";
@@ -11,10 +11,13 @@ import { useDragAndDrop } from "./spreadsheet/hooks/use-drag-and-drop";
 import { useColumnResize } from "./spreadsheet/hooks/use-column-resize";
 import { exportToExcel, importFromFile } from "./spreadsheet/utils/excel-utils";
 import type { SpreadsheetProps } from "./spreadsheet/types";
+import AppSidebar from "./app-sidebar";
+import { AiSidebar } from "./ai-sidebar";
 
 export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
   const currentSpreadsheetId = spreadsheetId as Id<"spreadsheets">;
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isAiSidebarOpen, setIsAiSidebarOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const {
@@ -147,47 +150,64 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
   };
 
   return (
-    <SidebarInset className="overflow-hidden">
-      <SpreadsheetHeader
-        spreadsheetName={spreadsheetName}
-        onNameChange={setSpreadsheetName}
-        onAddColumn={addColumn}
-        onAddRow={addRow}
-        onImport={() => fileInputRef.current?.click()}
-        onDownload={handleDownloadExcel}
-        onStartProcessing={handleStartProcessing}
-        isProcessing={isProcessing}
-        canProcess={rows.length > 0}
-        onImportFileChange={handleImportFile}
-        fileInputRef={fileInputRef}
-      />
-      <div className="flex-1 flex flex-col overflow-hidden p-3 min-h-0">
-        <SpreadsheetTable
-          headers={headers}
-          rows={rows}
-          columnWidths={columnWidths}
-          cellMap={cellMap}
-          spreadsheetId={currentSpreadsheetId}
-          draggedColumnIndex={dragAndDrop.draggedColumnIndex}
-          dragOverColumnIndex={dragAndDrop.dragOverColumnIndex}
-          draggedRowIndex={dragAndDrop.draggedRowIndex}
-          dragOverRowIndex={dragAndDrop.dragOverRowIndex}
-          onHeaderChange={updateHeader}
-          onDeleteColumn={deleteColumn}
-          onClearColumn={handleClearColumn}
-          onUpdateEntityName={updateEntityName}
-          onDeleteRow={deleteRow}
-          onColumnDragStart={dragAndDrop.handleColumnDragStart}
-          onColumnDragEnd={dragAndDrop.handleColumnDragEnd}
-          onColumnDragOver={dragAndDrop.handleColumnDragOver}
-          onColumnDrop={dragAndDrop.handleColumnDrop}
-          onRowDragStart={dragAndDrop.handleRowDragStart}
-          onRowDragEnd={dragAndDrop.handleRowDragEnd}
-          onRowDragOver={dragAndDrop.handleRowDragOver}
-          onRowDrop={dragAndDrop.handleRowDrop}
-          onResizeStart={handleResizeStart}
-        />
-      </div>
-    </SidebarInset>
+    <div className="flex min-h-svh w-full">
+      <SidebarProvider defaultOpen className="flex-1 w-auto">
+        <AppSidebar />
+        <SidebarInset className="flex flex-1 flex-col overflow-hidden">
+          <SpreadsheetHeader
+            spreadsheetName={spreadsheetName}
+            onNameChange={setSpreadsheetName}
+            onAddColumn={addColumn}
+            onAddRow={addRow}
+            onImport={() => fileInputRef.current?.click()}
+            onDownload={handleDownloadExcel}
+            onStartProcessing={handleStartProcessing}
+            isProcessing={isProcessing}
+            canProcess={rows.length > 0}
+            onImportFileChange={handleImportFile}
+            fileInputRef={fileInputRef}
+            onToggleAiSidebar={() =>
+              setIsAiSidebarOpen((previous) => !previous)
+            }
+          />
+          <div className="flex flex-1 flex-col overflow-hidden p-3 min-h-0">
+            <SpreadsheetTable
+              headers={headers}
+              rows={rows}
+              columnWidths={columnWidths}
+              cellMap={cellMap}
+              spreadsheetId={currentSpreadsheetId}
+              draggedColumnIndex={dragAndDrop.draggedColumnIndex}
+              dragOverColumnIndex={dragAndDrop.dragOverColumnIndex}
+              draggedRowIndex={dragAndDrop.draggedRowIndex}
+              dragOverRowIndex={dragAndDrop.dragOverRowIndex}
+              onHeaderChange={updateHeader}
+              onDeleteColumn={deleteColumn}
+              onClearColumn={handleClearColumn}
+              onUpdateEntityName={updateEntityName}
+              onDeleteRow={deleteRow}
+              onColumnDragStart={dragAndDrop.handleColumnDragStart}
+              onColumnDragEnd={dragAndDrop.handleColumnDragEnd}
+              onColumnDragOver={dragAndDrop.handleColumnDragOver}
+              onColumnDrop={dragAndDrop.handleColumnDrop}
+              onRowDragStart={dragAndDrop.handleRowDragStart}
+              onRowDragEnd={dragAndDrop.handleRowDragEnd}
+              onRowDragOver={dragAndDrop.handleRowDragOver}
+              onRowDrop={dragAndDrop.handleRowDrop}
+              onResizeStart={handleResizeStart}
+            />
+          </div>
+        </SidebarInset>
+      </SidebarProvider>
+      {isAiSidebarOpen ? (
+        <SidebarProvider
+          className="w-fit flex-none"
+          open={isAiSidebarOpen}
+          onOpenChange={setIsAiSidebarOpen}
+        >
+          <AiSidebar />
+        </SidebarProvider>
+      ) : null}
+    </div>
   );
 }

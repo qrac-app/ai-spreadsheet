@@ -1,7 +1,5 @@
 import { HeadContent, Scripts } from "@tanstack/react-router";
 import { useConvexAuth } from "convex/react";
-import { SidebarProvider } from "../components/ui/sidebar";
-import AppSidebar from "../components/app-sidebar";
 import { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext } from "@tanstack/react-router";
 import { getThemeServerFn } from "../lib/theme";
@@ -73,7 +71,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 }
 
 function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoading } = useConvexAuth();
+  const { isLoading } = useConvexAuth();
 
   // Wait for Convex auth to load before deciding whether to show sidebar
   // This prevents SidebarProvider from being missing when SidebarTrigger renders
@@ -82,16 +80,6 @@ function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-muted-foreground">Loading...</div>
       </div>
-    );
-  }
-
-  // Only wrap authenticated routes with sidebar
-  if (isAuthenticated) {
-    return (
-      <SidebarProvider>
-        <AppSidebar />
-        {children}
-      </SidebarProvider>
     );
   }
 

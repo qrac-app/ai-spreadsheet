@@ -1,11 +1,8 @@
 {
   "mcpServers": {
-    "shadcn": {
+    "context7": {
       "command": "npx",
-      "args": [
-        "shadcn@latest",
-        "mcp"
-      ]
+      "args": ["-y", "@upstash/context7-mcp"]
     }
   }
 }

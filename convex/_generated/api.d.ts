@@ -10,6 +10,7 @@
 
 import type * as agent from "../agent.js";
 import type * as cells from "../cells.js";
+import type * as chat from "../chat.js";
 import type * as jobs from "../jobs.js";
 import type * as processBatch from "../processBatch.js";
 import type * as spreadsheetState from "../spreadsheetState.js";
@@ -31,6 +32,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   agent: typeof agent;
   cells: typeof cells;
+  chat: typeof chat;
   jobs: typeof jobs;
   processBatch: typeof processBatch;
   spreadsheetState: typeof spreadsheetState;

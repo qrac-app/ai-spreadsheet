@@ -3,7 +3,7 @@ import { Input } from "../../ui/input";
 import { Spinner } from "../../ui/spinner";
 import { SidebarTrigger } from "../../ui/sidebar";
 import { Separator } from "../../ui/separator";
-import { Plus, Download, Upload } from "lucide-react";
+import { Plus, Download, Upload, MessageCircle } from "lucide-react";
 
 interface SpreadsheetHeaderProps {
   spreadsheetName: string;
@@ -17,6 +17,7 @@ interface SpreadsheetHeaderProps {
   canProcess: boolean;
   onImportFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
+  onToggleAiSidebar: () => void;
 }
 
 export function SpreadsheetHeader({
@@ -31,6 +32,7 @@ export function SpreadsheetHeader({
   canProcess,
   onImportFileChange,
   fileInputRef,
+  onToggleAiSidebar,
 }: SpreadsheetHeaderProps) {
   return (
     <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
@@ -96,6 +98,14 @@ export function SpreadsheetHeader({
           ) : (
             "Start AI Processing"
           )}
+        </Button>
+        <Button
+          onClick={onToggleAiSidebar}
+          size="sm"
+          title="Toggle AI Chat"
+        >
+          <MessageCircle className="size-4" />
+          AI Chat
         </Button>
       </div>
     </header>

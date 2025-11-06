@@ -21,6 +21,7 @@
   "registries": {
     "@diceui": "https://diceui.com/r/{name}.json",
     "@tailark": "https://tailark.com/r/{name}.json",
-    "@motion-primitives": "https://motion-primitives.com/r/{name}.json"
+    "@motion-primitives": "https://motion-primitives.com/r/{name}.json",
+    "@ai-elements": "https://registry.ai-sdk.dev/{name}.json"
   }
 }
