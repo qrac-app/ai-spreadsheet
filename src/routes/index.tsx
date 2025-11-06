@@ -1,15 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Authenticated, Unauthenticated, AuthLoading } from "convex/react";
-import { Navbar } from "../components/navbar";
-import { HeroSection } from "../components/hero-section";
-import { LogoCloudSection } from "../components/logo-cloud-section";
-import { FeaturesSection } from "../components/features-section";
-import { HowItWorksSection } from "../components/how-it-works-section";
-import { PricingSection } from "../components/pricing-section";
-import { FaqSection } from "../components/faq-section";
-import { StatsSection } from "../components/stats-section";
-import { CtaSection } from "../components/cta-section";
-import { Footer } from "../components/footer";
+import { Navbar } from "../components/landing/navbar";
+import { HeroSection } from "../components/landing/hero-section";
+import { LogoCloudSection } from "../components/landing/logo-cloud-section";
+import { FeaturesSection } from "../components/landing/features-section";
+import { HowItWorksSection } from "../components/landing/how-it-works-section";
+import { PricingSection } from "../components/landing/pricing-section";
+import { FaqSection } from "../components/landing/faq-section";
+import { StatsSection } from "../components/landing/stats-section";
+import { CtaSection } from "../components/landing/cta-section";
+import { Footer } from "../components/landing/footer";
 import { HomeRedirect } from "../components/home-redirect";
 
 export const Route = createFileRoute("/")({
