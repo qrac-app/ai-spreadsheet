@@ -161,7 +161,7 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
         onImportFileChange={handleImportFile}
         fileInputRef={fileInputRef}
       />
-      <div className="flex-1 flex flex-col overflow-hidden p-6 min-h-0">
+      <div className="flex-1 flex flex-col overflow-hidden p-3 min-h-0">
         <SpreadsheetTable
           headers={headers}
           rows={rows}

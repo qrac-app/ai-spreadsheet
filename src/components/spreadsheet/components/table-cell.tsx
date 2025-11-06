@@ -139,7 +139,12 @@ export function TableCell({
           )}
         </div>
       ) : (
-        <div className="flex items-start gap-2 flex-1 w-full">
+        <div
+          className={cn(
+            "flex items-start gap-2 flex-1 w-full",
+            (status === "processing" || isClarifying) && "flex-col"
+          )}
+        >
           {status !== "completed" && getStatusBadge(status)}
           {canClarify ? (
             <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
