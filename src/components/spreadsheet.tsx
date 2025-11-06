@@ -147,7 +147,7 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
   };
 
   return (
-    <SidebarInset className="overflow-hidden min-h-0 h-svh">
+    <SidebarInset className="overflow-hidden">
       <SpreadsheetHeader
         spreadsheetName={spreadsheetName}
         onNameChange={setSpreadsheetName}

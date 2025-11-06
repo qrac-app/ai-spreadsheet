@@ -62,15 +62,20 @@ export function TableCell({
     ),
   };
 
-  const canClarify = 
-    !isEditable && 
-    spreadsheetId !== undefined && 
-    rowIndex !== undefined && 
+  const canClarify =
+    !isEditable &&
+    spreadsheetId !== undefined &&
+    rowIndex !== undefined &&
     colIndex !== undefined &&
     (value || status === "completed" || status === "error");
 
   const handleClarify = async () => {
-    if (!clarification.trim() || !spreadsheetId || rowIndex === undefined || colIndex === undefined) {
+    if (
+      !clarification.trim() ||
+      !spreadsheetId ||
+      rowIndex === undefined ||
+      colIndex === undefined
+    ) {
       return;
     }
 
@@ -96,7 +101,7 @@ export function TableCell({
     <UITableCell
       className={cn(
         isEditable ? "" : getCellClassName(status),
-        "py-3 border-r whitespace-normal wrap-break-word"
+        "border-r whitespace-normal wrap-break-word"
       )}
       style={{
         width,
@@ -183,7 +188,8 @@ export function TableCell({
                       Clarify or Refine Answer
                     </h4>
                     <p className="text-xs text-muted-foreground">
-                      Add context or ask a follow-up question to get a better answer
+                      Add context or ask a follow-up question to get a better
+                      answer
                     </p>
                   </div>
                   <Textarea

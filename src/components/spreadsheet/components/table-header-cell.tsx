@@ -57,7 +57,7 @@ export function TableHeaderCell({
         maxWidth: width,
       }}
       className={cn(
-        "border-r border-b bg-muted/50 group/header cursor-move relative px-2",
+        "border-r border-b bg-muted/50 group/header cursor-move relative",
         draggedColumnIndex === colIndex && "opacity-50",
         dragOverColumnIndex === colIndex &&
           draggedColumnIndex !== colIndex &&
