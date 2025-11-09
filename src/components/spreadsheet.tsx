@@ -205,7 +205,10 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
           open={isAiSidebarOpen}
           onOpenChange={setIsAiSidebarOpen}
         >
-          <AiSidebar />
+          <AiSidebar
+            key={currentSpreadsheetId}
+            spreadsheetId={currentSpreadsheetId}
+          />
         </SidebarProvider>
       ) : null}
     </div>

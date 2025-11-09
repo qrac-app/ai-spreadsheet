@@ -30,12 +30,17 @@ import { Actions, Action } from "./ai-elements/actions";
 import { Sidebar, SidebarContent, SidebarHeader } from "./ui/sidebar";
 import { Button } from "./ui/button";
 import { Spinner } from "./ui/spinner";
+import type { Id } from "../../convex/_generated/dataModel";
 
 const SIDEBAR_STYLE: CSSProperties = {
   "--sidebar-width": "28rem",
 } as CSSProperties;
 
-export function AiSidebar() {
+type AiSidebarProps = {
+  spreadsheetId: Id<"spreadsheets">;
+};
+
+export function AiSidebar({ spreadsheetId }: AiSidebarProps) {
   const getThread = useAction(api.chat.getOrCreateThread);
   const sendMessageMutation = useMutation(
     api.chat.sendMessage
@@ -49,25 +54,42 @@ export function AiSidebar() {
   const [inputStatus, setInputStatus] = useState<ChatStatus>("ready");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const fetchThread = useCallback(async () => {
-    setIsInitializing(true);
-    try {
-      const { threadId: createdThreadId } = await getThread();
-      setThreadId(createdThreadId);
+  const fetchThread = useCallback(
+    async (options?: { reset?: boolean }) => {
+      const shouldReset = options?.reset ?? false;
+      if (shouldReset) {
+        setThreadId(null);
+      }
       setThreadError(null);
-    } catch (error) {
-      console.error("Failed to create AI thread", error);
-      setThreadError(
-        error instanceof Error
-          ? error.message
-          : "Unable to start AI chat session."
-      );
-    } finally {
-      setIsInitializing(false);
-    }
-  }, [getThread]);
+      setIsInitializing(true);
+      setInputStatus("ready");
+      setIsSubmitting(false);
+      try {
+        const { threadId: createdThreadId } = await getThread({
+          spreadsheetId,
+          reset: shouldReset,
+        });
+        setThreadId(createdThreadId);
+      } catch (error) {
+        console.error("Failed to create AI thread", error);
+        setThreadId(null);
+        setThreadError(
+          error instanceof Error
+            ? error.message
+            : "Unable to start AI chat session."
+        );
+      } finally {
+        setIsInitializing(false);
+      }
+    },
+    [getThread, spreadsheetId]
+  );
 
   useEffect(() => {
+    setThreadId(null);
+    setThreadError(null);
+    setInputStatus("ready");
+    setIsSubmitting(false);
     void fetchThread();
   }, [fetchThread]);
 
@@ -81,6 +103,8 @@ export function AiSidebar() {
   const hasStreamingAssistant = messages.some(
     (message) => message.role === "assistant" && message.status === "streaming"
   );
+  const showPendingAssistant =
+    inputStatus === "submitted" && !hasStreamingAssistant;
 
   useEffect(() => {
     if (inputStatus === "streaming" && !hasStreamingAssistant) {
@@ -144,16 +168,20 @@ export function AiSidebar() {
     }
   }, [fetchThread, isInitializing]);
 
+  const handleClearChat = useCallback(() => {
+    void fetchThread({ reset: true });
+  }, [fetchThread]);
+
   const showLoadMore = threadId && messagesResult.status === "CanLoadMore";
 
   const submitButtonStatus: ChatStatus =
     inputStatus === "error"
       ? "error"
       : isSubmitting
-      ? "submitted"
-      : hasStreamingAssistant
-      ? "streaming"
-      : inputStatus;
+        ? "submitted"
+        : hasStreamingAssistant
+          ? "streaming"
+          : inputStatus;
 
   return (
     <Sidebar
@@ -164,11 +192,22 @@ export function AiSidebar() {
       style={SIDEBAR_STYLE}
     >
       <SidebarHeader className="border-b px-4 py-3">
-        <div className="space-y-1">
-          <p className="text-sm font-semibold">AI Assistant</p>
-          <p className="text-xs text-muted-foreground">
-            Ask questions about your spreadsheet and get instant insights.
-          </p>
+        <div className="flex items-start justify-between gap-2">
+          <div className="space-y-1">
+            <p className="text-sm font-semibold">AI Assistant</p>
+            <p className="text-xs text-muted-foreground">
+              Ask questions about your spreadsheet and get instant insights.
+            </p>
+          </div>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="text-xs"
+            onClick={handleClearChat}
+            disabled={isInitializing}
+          >
+            Clear chat
+          </Button>
         </div>
       </SidebarHeader>
       <SidebarContent className="flex flex-1 flex-col !overflow-hidden">
@@ -221,6 +260,11 @@ export function AiSidebar() {
                             onCopy={handleCopy}
                           />
                         ))}
+                        {showPendingAssistant ? (
+                          <div className="flex justify-start">
+                            <Spinner className="size-4" />
+                          </div>
+                        ) : null}
                       </div>
                     )}
                   </ConversationContent>

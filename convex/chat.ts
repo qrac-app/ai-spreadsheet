@@ -1,10 +1,12 @@
 import {
   action,
   internalAction,
+  internalMutation,
+  internalQuery,
   mutation,
   query,
 } from "./_generated/server";
-import { components, internal } from "./_generated/api";
+import { api, components, internal } from "./_generated/api";
 import { v } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
 import {
@@ -13,12 +15,13 @@ import {
   syncStreams,
   vStreamArgs,
 } from "@convex-dev/agent";
-import { aiAgent } from "./agent";
+import { aiAgent, chatAgent } from "./agent";
 import type {
   ActionCtx,
   MutationCtx,
   QueryCtx,
 } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
 
 type AuthenticatedCtx = ActionCtx | MutationCtx | QueryCtx;
 
@@ -49,34 +52,132 @@ async function ensureThreadAccess(
 }
 
 export const getOrCreateThread = action({
-  args: {},
-  handler: async (ctx) => {
+  args: {
+    spreadsheetId: v.id("spreadsheets"),
+    reset: v.optional(v.boolean()),
+  },
+  handler: async (
+    ctx,
+    {
+      spreadsheetId,
+      reset,
+    }
+  ): Promise<{ threadId: string }> => {
     const userId = await requireUser(ctx);
 
-    const existing = await ctx.runQuery(
-      components.agent.threads.listThreadsByUserId,
+    const spreadsheet: Doc<"spreadsheets"> | null = await ctx.runQuery(
+      api.spreadsheetState.get,
       {
-        userId,
-        paginationOpts: { cursor: null, numItems: 1 },
+        id: spreadsheetId,
+      }
+    );
+    if (!spreadsheet) {
+      throw new Error("Spreadsheet not found");
+    }
+
+    if (spreadsheet.userId !== userId) {
+      throw new Error("Unauthorized");
+    }
+
+    const existingMapping: Doc<"chatThreads"> | null = await ctx.runQuery(
+      internal.chat.getThreadMappingInternal,
+      {
+        spreadsheetId,
       }
     );
 
-    const currentThread = existing.page[0];
-    if (currentThread) {
-      return { threadId: currentThread._id };
+    const shouldReset = reset === true;
+    if (existingMapping && !shouldReset) {
+      const thread = await ctx.runQuery(
+        components.agent.threads.getThread,
+        {
+          threadId: existingMapping.threadId,
+        }
+      );
+      if (thread) {
+        return { threadId: existingMapping.threadId };
+      }
     }
 
-    const created = await ctx.runMutation(
+    const defaultTitle = spreadsheet.name
+      ? `${spreadsheet.name} Assistant`
+      : "Spreadsheet Assistant";
+
+    const created: { _id: string } = await ctx.runMutation(
       components.agent.threads.createThread,
       {
         userId,
-        title: "Spreadsheet Assistant",
+        title: defaultTitle,
         defaultSystemPrompt:
           "You are the AI assistant that helps users work with their spreadsheets. Be concise and helpful.",
       }
     );
 
+    await ctx.runMutation(internal.chat.setThreadMappingInternal, {
+      spreadsheetId,
+      threadId: created._id,
+    });
+
     return { threadId: created._id };
+  },
+});
+
+export const getThreadMappingInternal = internalQuery({
+  args: {
+    spreadsheetId: v.id("spreadsheets"),
+  },
+  handler: async (ctx, { spreadsheetId }) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Not authenticated");
+    }
+
+    const mapping = await ctx.db
+      .query("chatThreads")
+      .withIndex("by_user_spreadsheet", (q) =>
+        q.eq("userId", identity.subject).eq("spreadsheetId", spreadsheetId)
+      )
+      .first();
+
+    return mapping ?? null;
+  },
+});
+
+export const setThreadMappingInternal = internalMutation({
+  args: {
+    spreadsheetId: v.id("spreadsheets"),
+    threadId: v.string(),
+  },
+  handler: async (ctx, { spreadsheetId, threadId }) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Not authenticated");
+    }
+
+    const spreadsheet = await ctx.db.get(spreadsheetId);
+    if (!spreadsheet) {
+      throw new Error("Spreadsheet not found");
+    }
+    if (spreadsheet.userId !== identity.subject) {
+      throw new Error("Unauthorized");
+    }
+
+    const existing = await ctx.db
+      .query("chatThreads")
+      .withIndex("by_user_spreadsheet", (q) =>
+        q.eq("userId", identity.subject).eq("spreadsheetId", spreadsheetId)
+      )
+      .first();
+
+    if (existing) {
+      await ctx.db.patch(existing._id, { threadId });
+    } else {
+      await ctx.db.insert("chatThreads", {
+        spreadsheetId,
+        threadId,
+        userId: identity.subject,
+      });
+    }
   },
 });
 
@@ -135,7 +236,7 @@ export const generateResponse = internalAction({
     userId: v.string(),
   },
   handler: async (ctx, args) => {
-    await aiAgent.generateText(
+    await chatAgent.generateText(
       ctx,
       { threadId: args.threadId, userId: args.userId },
       { promptMessageId: args.promptMessageId }

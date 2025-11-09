@@ -50,4 +50,12 @@ export default defineSchema({
   })
     .index("by_name", ["name"])
     .index("by_userId", ["userId"]),
+
+  chatThreads: defineTable({
+    spreadsheetId: v.id("spreadsheets"),
+    threadId: v.string(),
+    userId: v.string(),
+  })
+    .index("by_user_spreadsheet", ["userId", "spreadsheetId"])
+    .index("by_threadId", ["threadId"]),
 });

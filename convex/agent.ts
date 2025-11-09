@@ -2,6 +2,7 @@ import { Agent, createTool } from "@convex-dev/agent";
 import { components, internal } from "./_generated/api";
 import { z } from "zod";
 import { openai } from "@ai-sdk/openai";
+import { google } from "@ai-sdk/google";
 
 // Define the main AI agent
 export const aiAgent = new Agent(components.agent, {
@@ -13,8 +14,15 @@ export const aiAgent = new Agent(components.agent, {
   Respond with only the specific information requested, nothing else.
   Be accurate and very concise. DO NOT try to overexplain or provide additional context.`,
   maxSteps: 5,
-  // tools: {
-  //   webSearch: openai.tools.webSearch({}),
-  // },
+  tools: {
+    webSearch: openai.tools.webSearch({}),
+  },
+});
+
+export const chatAgent = new Agent(components.agent, {
+  name: "Spreadsheet Chat Agent",
+  languageModel: google("gemini-flash-latest"),
+  instructions: `You are the conversational assistant for spreadsheet users. Stay concise, helpful, and focused on the spreadsheet currently in view.`,
+  maxSteps: 5,
 });
 
