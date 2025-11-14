@@ -9,11 +9,16 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
-import { Route as SSpreadsheetIdRouteImport } from './routes/s.$spreadsheetId'
+import { Route as AppSSpreadsheetIdRouteImport } from './routes/_app.s.$spreadsheetId'
 
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -29,48 +34,62 @@ const SignInSplatRoute = SignInSplatRouteImport.update({
   path: '/sign-in/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SSpreadsheetIdRoute = SSpreadsheetIdRouteImport.update({
+const AppSSpreadsheetIdRoute = AppSSpreadsheetIdRouteImport.update({
   id: '/s/$spreadsheetId',
   path: '/s/$spreadsheetId',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/s/$spreadsheetId': typeof SSpreadsheetIdRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
+  '/s/$spreadsheetId': typeof AppSSpreadsheetIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/s/$spreadsheetId': typeof SSpreadsheetIdRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
+  '/s/$spreadsheetId': typeof AppSSpreadsheetIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/s/$spreadsheetId': typeof SSpreadsheetIdRoute
+  '/_app': typeof AppRouteWithChildren
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
+  '/_app/s/$spreadsheetId': typeof AppSSpreadsheetIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/s/$spreadsheetId' | '/sign-in/$' | '/sign-up/$'
+  fullPaths: '/' | '/sign-in/$' | '/sign-up/$' | '/s/$spreadsheetId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/s/$spreadsheetId' | '/sign-in/$' | '/sign-up/$'
-  id: '__root__' | '/' | '/s/$spreadsheetId' | '/sign-in/$' | '/sign-up/$'
+  to: '/' | '/sign-in/$' | '/sign-up/$' | '/s/$spreadsheetId'
+  id:
+    | '__root__'
+    | '/'
+    | '/_app'
+    | '/sign-in/$'
+    | '/sign-up/$'
+    | '/_app/s/$spreadsheetId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  SSpreadsheetIdRoute: typeof SSpreadsheetIdRoute
+  AppRoute: typeof AppRouteWithChildren
   SignInSplatRoute: typeof SignInSplatRoute
   SignUpSplatRoute: typeof SignUpSplatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -92,19 +111,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/s/$spreadsheetId': {
-      id: '/s/$spreadsheetId'
+    '/_app/s/$spreadsheetId': {
+      id: '/_app/s/$spreadsheetId'
       path: '/s/$spreadsheetId'
       fullPath: '/s/$spreadsheetId'
-      preLoaderRoute: typeof SSpreadsheetIdRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppSSpreadsheetIdRouteImport
+      parentRoute: typeof AppRoute
     }
   }
 }
 
+interface AppRouteChildren {
+  AppSSpreadsheetIdRoute: typeof AppSSpreadsheetIdRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppSSpreadsheetIdRoute: AppSSpreadsheetIdRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  SSpreadsheetIdRoute: SSpreadsheetIdRoute,
+  AppRoute: AppRouteWithChildren,
   SignInSplatRoute: SignInSplatRoute,
   SignUpSplatRoute: SignUpSplatRoute,
 }
