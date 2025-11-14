@@ -1,6 +1,6 @@
 import * as XLSX from "xlsx";
-import type { SpreadsheetRow } from "../types";
-import type { Cell } from "../types";
+import type { SpreadsheetRow } from "@/components/spreadsheet/types";
+import type { Cell } from "@/components/spreadsheet/types";
 
 export const exportToExcel = (
   headers: string[],

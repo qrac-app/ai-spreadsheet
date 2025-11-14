@@ -1,15 +1,15 @@
-import { Input } from "../../ui/input";
-import { Button } from "../../ui/button";
-import { TableHead } from "../../ui/table";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { TableHead } from "@/components/ui/table";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "../../ui/dropdown-menu";
+} from "@/components/ui/dropdown-menu";
 import { GripVertical, X, ChevronDown, Trash2 } from "lucide-react";
-import { cn } from "../../../lib/utils";
+import { cn } from "@/lib/utils";
 
 interface TableHeaderCellProps {
   header: string;

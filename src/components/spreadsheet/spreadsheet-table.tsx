@@ -1,11 +1,11 @@
-import { Table, TableBody, TableHeader, TableRow } from "../../ui/table";
-import { cn } from "../../../lib/utils";
+import { Table, TableBody, TableHeader, TableRow } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import { TableHeaderCell } from "./table-header-cell";
 import { TableCell } from "./table-cell";
-import { getCellValue, getCellStatus } from "../utils/cell-utils";
-import type { SpreadsheetRow } from "../types";
-import type { Cell } from "../types";
-import { Id } from "../../../../convex/_generated/dataModel";
+import { getCellValue, getCellStatus } from "@/utils/cell-utils";
+import type { SpreadsheetRow } from "./types";
+import type { Cell } from "./types";
+import { Id } from "@convex/_generated/dataModel";
 
 interface SpreadsheetTableProps {
   headers: string[];

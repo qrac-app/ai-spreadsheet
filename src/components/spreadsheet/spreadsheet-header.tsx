@@ -1,8 +1,8 @@
-import { Button } from "../../ui/button";
-import { Input } from "../../ui/input";
-import { Spinner } from "../../ui/spinner";
-import { SidebarTrigger } from "../../ui/sidebar";
-import { Separator } from "../../ui/separator";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Separator } from "@/components/ui/separator";
 import { Plus, Download, Upload, MessageCircle } from "lucide-react";
 
 interface SpreadsheetHeaderProps {

@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation } from "convex/react";
-import { api } from "../../../../convex/_generated/api";
-import { Id } from "../../../../convex/_generated/dataModel";
+import { api } from "@convex/_generated/api";
+import { Id } from "@convex/_generated/dataModel";
 import { useNavigate } from "@tanstack/react-router";
-import type { SpreadsheetRow } from "../types";
-import type { Cell } from "../types";
+import type { SpreadsheetRow } from "@/components/spreadsheet/types";
+import type { Cell } from "@/components/spreadsheet/types";
 
 interface UseSpreadsheetStateProps {
   spreadsheetId: Id<"spreadsheets">;

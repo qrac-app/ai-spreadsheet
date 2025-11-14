@@ -4,6 +4,7 @@ import viteTsConfigPaths from "vite-tsconfig-paths";
 import tailwindcss from "@tailwindcss/vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { defineConfig } from "vite";
+import path from "path";
 
 const CLOUDFLARE_RUNTIME_STUB =
   'if (typeof globalThis !== "undefined" && typeof globalThis.Cloudflare === "undefined") {' +
@@ -11,6 +12,12 @@ const CLOUDFLARE_RUNTIME_STUB =
   "}";
 
 const config = defineConfig({
+  resolve: {
+    alias: [
+      { find: "@", replacement: path.resolve(__dirname, "./src") },
+      { find: /^@convex\/(.*)$/, replacement: path.resolve(__dirname, "./convex/$1") },
+    ],
+  },
   plugins: [
     // this is the plugin that enables path aliases
     viteTsConfigPaths({

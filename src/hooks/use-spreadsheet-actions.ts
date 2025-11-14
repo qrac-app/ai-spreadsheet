@@ -1,7 +1,7 @@
 import { useAction } from "convex/react";
-import { api } from "../../../../convex/_generated/api";
-import { Id } from "../../../../convex/_generated/dataModel";
-import type { SpreadsheetRow } from "../types";
+import { api } from "@convex/_generated/api";
+import { Id } from "@convex/_generated/dataModel";
+import type { SpreadsheetRow } from "@/components/spreadsheet/types";
 
 interface UseSpreadsheetActionsProps {
   spreadsheetId: Id<"spreadsheets">;

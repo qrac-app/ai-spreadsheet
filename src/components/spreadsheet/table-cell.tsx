@@ -1,21 +1,21 @@
-import { Input } from "../../ui/input";
-import { Button } from "../../ui/button";
-import { TableCell as UITableCell } from "../../ui/table";
-import { Popover, PopoverContent, PopoverTrigger } from "../../ui/popover";
-import { Textarea } from "../../ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { TableCell as UITableCell } from "@/components/ui/table";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Textarea } from "@/components/ui/textarea";
 import { GripVertical, X, MessageSquare } from "lucide-react";
-import { cn } from "../../../lib/utils";
-import { getStatusBadge, getCellClassName } from "../utils/cell-utils";
-import type { Cell } from "../types";
+import { cn } from "@/lib/utils";
+import { getStatusBadge, getCellClassName } from "@/utils/cell-utils";
+import type { Cell } from "./types";
 import React, { useState } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { useAction } from "convex/react";
-import { api } from "../../../../convex/_generated/api";
-import { Id } from "../../../../convex/_generated/dataModel";
-import { Spinner } from "../../ui/spinner";
+import { api } from "@convex/_generated/api";
+import { Id } from "@convex/_generated/dataModel";
+import { Spinner } from "@/components/ui/spinner";
 
 interface TableCellProps {
   value: string;

@@ -1,8 +1,8 @@
-import { Badge } from "../../ui/badge";
-import { Spinner } from "../../ui/spinner";
+import { Badge } from "@/components/ui/badge";
+import { Spinner } from "@/components/ui/spinner";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
-import type { Cell } from "../types";
-import type { SpreadsheetRow } from "../types";
+import type { Cell } from "@/components/spreadsheet/types";
+import type { SpreadsheetRow } from "@/components/spreadsheet/types";
 
 export const getCellValue = (
   rowIndex: number,

@@ -1,18 +1,18 @@
 import { useState, useRef } from "react";
 import { useMutation } from "convex/react";
-import { api } from "../../convex/_generated/api";
-import { Id } from "../../convex/_generated/dataModel";
-import { SidebarInset, SidebarProvider } from "./ui/sidebar";
-import { SpreadsheetHeader } from "./spreadsheet/components/spreadsheet-header";
-import { SpreadsheetTable } from "./spreadsheet/components/spreadsheet-table";
-import { useSpreadsheetState } from "./spreadsheet/hooks/use-spreadsheet-state";
-import { useSpreadsheetActions } from "./spreadsheet/hooks/use-spreadsheet-actions";
-import { useDragAndDrop } from "./spreadsheet/hooks/use-drag-and-drop";
-import { useColumnResize } from "./spreadsheet/hooks/use-column-resize";
-import { exportToExcel, importFromFile } from "./spreadsheet/utils/excel-utils";
-import type { SpreadsheetProps } from "./spreadsheet/types";
-import AppSidebar from "./app-sidebar";
-import { AiSidebar } from "./ai-sidebar";
+import { api } from "@convex/_generated/api";
+import { Id } from "@convex/_generated/dataModel";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { SpreadsheetHeader } from "@/components/spreadsheet/spreadsheet-header";
+import { SpreadsheetTable } from "@/components/spreadsheet/spreadsheet-table";
+import { useSpreadsheetState } from "@/hooks/use-spreadsheet-state";
+import { useSpreadsheetActions } from "@/hooks/use-spreadsheet-actions";
+import { useDragAndDrop } from "@/hooks/use-drag-and-drop";
+import { useColumnResize } from "@/hooks/use-column-resize";
+import { exportToExcel, importFromFile } from "@/utils/excel-utils";
+import type { SpreadsheetProps } from "@/components/spreadsheet/types";
+import AppSidebar from "@/components/app-sidebar";
+import { AiSidebar } from "@/components/ai-sidebar";
 
 export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
   const currentSpreadsheetId = spreadsheetId as Id<"spreadsheets">;
