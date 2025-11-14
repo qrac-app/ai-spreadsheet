@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAction, useMutation } from "convex/react";
 import type { ChatStatus } from "ai";
-import { CopyIcon, Loader2 } from "lucide-react";
+import { CopyIcon, Loader2, X } from "lucide-react";
 import {
   optimisticallySendMessage,
   useSmoothText,
@@ -38,9 +38,10 @@ const SIDEBAR_STYLE: CSSProperties = {
 
 type AiSidebarProps = {
   spreadsheetId: Id<"spreadsheets">;
+  onClose: () => void;
 };
 
-export function AiSidebar({ spreadsheetId }: AiSidebarProps) {
+export function AiSidebar({ spreadsheetId, onClose }: AiSidebarProps) {
   const getThread = useAction(api.chat.getOrCreateThread);
   const sendMessageMutation = useMutation(
     api.chat.sendMessage
@@ -199,15 +200,27 @@ export function AiSidebar({ spreadsheetId }: AiSidebarProps) {
               Ask questions about your spreadsheet and get instant insights.
             </p>
           </div>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="text-xs"
-            onClick={handleClearChat}
-            disabled={isInitializing}
-          >
-            Clear chat
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-xs"
+              onClick={handleClearChat}
+              disabled={isInitializing}
+            >
+              Clear chat
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="shrink-0"
+              onClick={onClose}
+              aria-label="Close AI chat"
+            >
+              <X className="size-4" />
+              <span className="sr-only">Close AI chat</span>
+            </Button>
+          </div>
         </div>
       </SidebarHeader>
       <SidebarContent className="flex flex-1 flex-col !overflow-hidden">

@@ -59,10 +59,14 @@ export function SpreadsheetTable({
   onResizeStart,
 }: SpreadsheetTableProps) {
   return (
-    <div className="flex-1 overflow-auto border rounded-lg min-h-0 **:data-[slot=table-container]:overflow-visible">
+    <div className="flex-1 overflow-x-auto overflow-y-auto border rounded-lg min-h-0 max-w-full **:data-[slot=table-container]:overflow-visible">
       <Table
-        className="border-collapse rounded-lg w-auto"
-        style={{ width: "max-content", minWidth: "100%" }}
+        className="border-collapse rounded-lg w-auto font-sans"
+        style={{
+          width: "max-content",
+          minWidth: "100%",
+          fontFamily: "'Inter', 'Geist Sans', sans-serif",
+        }}
       >
         <TableHeader>
           <TableRow className="border-b group">

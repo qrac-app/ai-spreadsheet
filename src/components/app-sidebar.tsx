@@ -118,8 +118,8 @@ export default function AppSidebar() {
 
   return (
     <>
-      <Sidebar variant="inset">
-        <SidebarHeader>
+      <Sidebar variant="inset" className="!p-1.5">
+        <SidebarHeader className="p-1.5">
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton size="lg">
@@ -135,8 +135,8 @@ export default function AppSidebar() {
           </SidebarMenu>
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup>
-            <div className="flex items-center justify-between px-2 py-1">
+          <SidebarGroup className="p-1.5">
+            <div className="flex items-center justify-between px-1.5 py-0.5">
               <SidebarGroupLabel>Spreadsheets</SidebarGroupLabel>
               <Button
                 onClick={() => {
@@ -152,7 +152,7 @@ export default function AppSidebar() {
               </Button>
             </div>
             {spreadsheets.length === 0 ? (
-              <div className="text-sm text-muted-foreground text-center py-8 px-2">
+              <div className="text-sm text-muted-foreground text-center py-8 px-1.5">
                 No spreadsheets yet
               </div>
             ) : (
@@ -189,7 +189,7 @@ export default function AppSidebar() {
             )}
           </SidebarGroup>
         </SidebarContent>
-        <SidebarFooter>
+        <SidebarFooter className="p-1.5">
           <SidebarMenu>
             <SidebarMenuItem>
               <DropdownMenu>

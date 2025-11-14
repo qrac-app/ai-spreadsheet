@@ -8,11 +8,11 @@ export const Route = createFileRoute("/_app")({
 
 function AppLayout() {
   return (
-    <div className="flex min-h-svh w-full">
-      <SidebarProvider defaultOpen className="flex-1 w-auto">
+    <div className="flex min-h-svh w-full max-w-full overflow-x-hidden">
+      <SidebarProvider defaultOpen={true} className="flex-1 w-auto max-w-full">
         <AppSidebar />
-        <SidebarInset className="flex flex-1 flex-col overflow-hidden">
-          <div className="flex flex-1 overflow-hidden">
+        <SidebarInset className="flex flex-1 flex-col overflow-hidden min-w-0 max-w-full">
+          <div className="flex flex-1 overflow-hidden min-w-0 max-w-full">
             <Outlet />
           </div>
         </SidebarInset>
@@ -20,4 +20,3 @@ function AppLayout() {
     </div>
   );
 }
-

@@ -149,8 +149,8 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
   };
 
   return (
-    <div className="flex flex-1 overflow-hidden">
-      <div className="flex flex-1 flex-col overflow-hidden">
+    <div className="flex flex-1 overflow-hidden w-full max-w-full">
+      <div className="flex flex-1 flex-col overflow-hidden min-w-0 max-w-full">
         <SpreadsheetHeader
           spreadsheetName={spreadsheetName}
           onNameChange={setSpreadsheetName}
@@ -163,11 +163,9 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
           canProcess={rows.length > 0}
           onImportFileChange={handleImportFile}
           fileInputRef={fileInputRef}
-          onToggleAiSidebar={() =>
-            setIsAiSidebarOpen((previous) => !previous)
-          }
+          onToggleAiSidebar={() => setIsAiSidebarOpen((previous) => !previous)}
         />
-        <div className="flex flex-1 flex-col overflow-hidden p-3 min-h-0">
+        <div className="flex flex-1 flex-col overflow-hidden p-2 sm:p-3 min-h-0 max-w-full">
           <SpreadsheetTable
             headers={headers}
             rows={rows}
@@ -204,6 +202,7 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
           <AiSidebar
             key={currentSpreadsheetId}
             spreadsheetId={currentSpreadsheetId}
+            onClose={() => setIsAiSidebarOpen(false)}
           />
         </SidebarProvider>
       ) : null}
