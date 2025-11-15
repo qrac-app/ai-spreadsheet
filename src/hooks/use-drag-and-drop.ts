@@ -46,11 +46,9 @@ export const useDragAndDrop = (
   const [draggedColumnIndex, setDraggedColumnIndex] = useState<number | null>(
     null
   );
-  const [draggedRowIndex, setDraggedRowIndex] = useState<number | null>(null);
   const [dragOverColumnIndex, setDragOverColumnIndex] = useState<number | null>(
     null
   );
-  const [dragOverRowIndex, setDragOverRowIndex] = useState<number | null>(null);
 
   const handleColumnDragStart = (e: React.DragEvent, colIndex: number) => {
     setDraggedColumnIndex(colIndex);
@@ -134,62 +132,12 @@ export const useDragAndDrop = (
     setDragOverColumnIndex(null);
   };
 
-  const handleRowDragStart = (e: React.DragEvent, rowIndex: number) => {
-    setDraggedRowIndex(rowIndex);
-    e.dataTransfer.effectAllowed = "move";
-    e.dataTransfer.setData(
-      "text/html",
-      (e.currentTarget as HTMLElement).outerHTML
-    );
-    (e.currentTarget as HTMLElement).style.opacity = "0.5";
-  };
-
-  const handleRowDragEnd = (e: React.DragEvent) => {
-    (e.currentTarget as HTMLElement).style.opacity = "";
-    setDraggedRowIndex(null);
-    setDragOverRowIndex(null);
-  };
-
-  const handleRowDragOver = (e: React.DragEvent, rowIndex: number) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
-    setDragOverRowIndex(rowIndex);
-  };
-
-  const handleRowDrop = (e: React.DragEvent, dropRowIndex: number) => {
-    e.preventDefault();
-    const draggedRow = rows.find((r) => r.rowIndex === draggedRowIndex);
-    if (
-      !draggedRow ||
-      draggedRowIndex === null ||
-      draggedRow.rowIndex === dropRowIndex
-    ) {
-      setDraggedRowIndex(null);
-      setDragOverRowIndex(null);
-      return;
-    }
-
-    const newRows = rows.filter((r) => r.rowIndex !== draggedRow.rowIndex);
-    const dropIndex = newRows.findIndex((r) => r.rowIndex === dropRowIndex);
-    newRows.splice(dropIndex, 0, draggedRow);
-    setRows(newRows);
-
-    setDraggedRowIndex(null);
-    setDragOverRowIndex(null);
-  };
-
   return {
     draggedColumnIndex,
-    draggedRowIndex,
     dragOverColumnIndex,
-    dragOverRowIndex,
     handleColumnDragStart,
     handleColumnDragEnd,
     handleColumnDragOver,
     handleColumnDrop,
-    handleRowDragStart,
-    handleRowDragEnd,
-    handleRowDragOver,
-    handleRowDrop,
   };
 };

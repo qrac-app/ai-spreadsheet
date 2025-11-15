@@ -11,8 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  Plus,
-  Download,
+  FileDown,
   Upload,
   MessageCircle,
   Menu,
@@ -23,7 +22,6 @@ interface SpreadsheetHeaderProps {
   spreadsheetName: string;
   onNameChange: (name: string) => void;
   onAddColumn: () => void;
-  onAddRow: () => void;
   onImport: () => void;
   onDownload: () => void;
   onStartProcessing: () => void;
@@ -38,7 +36,6 @@ export function SpreadsheetHeader({
   spreadsheetName,
   onNameChange,
   onAddColumn,
-  onAddRow,
   onImport,
   onDownload,
   onStartProcessing,
@@ -49,41 +46,20 @@ export function SpreadsheetHeader({
   onToggleAiSidebar,
 }: SpreadsheetHeaderProps) {
   return (
-    <header className="flex h-16 shrink-0 items-center gap-2 border-b px-2 sm:px-4 overflow-x-hidden max-w-full w-full">
-      <SidebarTrigger className="-ml-1 flex-shrink-0" />
-      <Separator
-        orientation="vertical"
-        className="mr-1 sm:mr-2 h-10! hidden sm:block"
-      />
+    <header className="flex shrink-0 items-center gap-1.5 border-b p-2 overflow-x-hidden max-w-full w-full">
+      <SidebarTrigger className="flex-shrink-0" />
+      <Separator orientation="vertical" className="hidden sm:block" />
       <div className="flex-1 min-w-0 max-w-full overflow-hidden">
         <Input
           value={spreadsheetName}
           onChange={(e) => onNameChange(e.target.value)}
-          className="text-base sm:text-xl! font-semibold h-auto border-none bg-transparent shadow-none focus-visible:ring-0 px-2 w-full"
+          className="text-sm sm:text-lg! font-semibold h-auto border-none bg-transparent shadow-none focus-visible:ring-0 px-2 w-full"
           placeholder="Untitled Spreadsheet"
         />
       </div>
-      <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+      <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
         {/* Desktop buttons */}
-        <div className="hidden md:flex items-center gap-2">
-          <Button
-            onClick={onAddColumn}
-            variant="outline"
-            size="sm"
-            title="Add Column"
-          >
-            <Plus className="size-4" />
-            <span className="hidden lg:inline">Add Column</span>
-          </Button>
-          <Button
-            onClick={onAddRow}
-            variant="outline"
-            size="sm"
-            title="Add Row"
-          >
-            <Plus className="size-4" />
-            <span className="hidden lg:inline">Add Row</span>
-          </Button>
+        <div className="hidden md:flex items-center gap-1.5">
           <Button
             onClick={onImport}
             variant="outline"
@@ -104,10 +80,10 @@ export function SpreadsheetHeader({
             onClick={onDownload}
             variant="outline"
             size="sm"
-            title="Download as Excel"
+            title="Export as Excel"
           >
-            <Download className="size-4" />
-            <span className="hidden lg:inline">Download</span>
+            <FileDown className="size-4" />
+            <span className="hidden lg:inline">Export</span>
           </Button>
         </div>
 
@@ -119,15 +95,6 @@ export function SpreadsheetHeader({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuItem onClick={onAddColumn}>
-              <Plus className="size-4 mr-2" />
-              Add Column
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onAddRow}>
-              <Plus className="size-4 mr-2" />
-              Add Row
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
             <DropdownMenuItem onClick={onImport}>
               <Upload className="size-4 mr-2" />
               Import
@@ -140,8 +107,8 @@ export function SpreadsheetHeader({
               style={{ display: "none" }}
             />
             <DropdownMenuItem onClick={onDownload}>
-              <Download className="size-4 mr-2" />
-              Download Excel
+              <FileDown className="size-4 mr-2" />
+              Export Excel
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

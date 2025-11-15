@@ -1,15 +1,8 @@
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { useState } from "react";
 import { TableHead } from "@/components/ui/table";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { GripVertical, X, ChevronDown, Trash2 } from "lucide-react";
+import { GripVertical } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ColumnHeaderPopover } from "./column-header-popover";
 
 interface TableHeaderCellProps {
   header: string;
@@ -26,6 +19,9 @@ interface TableHeaderCellProps {
   onDragOver: (e: React.DragEvent, colIndex: number) => void;
   onDrop: (e: React.DragEvent, colIndex: number) => void;
   onResizeStart: (e: React.MouseEvent, colIndex: number) => void;
+  columnPrompt?: string;
+  onColumnPromptChange: (colIndex: number, prompt: string) => void;
+  isIndexColumn?: boolean;
 }
 
 export function TableHeaderCell({
@@ -43,7 +39,34 @@ export function TableHeaderCell({
   onDragOver,
   onDrop,
   onResizeStart,
+  columnPrompt,
+  onColumnPromptChange,
+  isIndexColumn = false,
 }: TableHeaderCellProps) {
+  const [popoverOpen, setPopoverOpen] = useState(false);
+  const defaultColumnName = colIndex >= 0 ? `Column ${colIndex + 1}` : "";
+  const displayHeader = header || defaultColumnName;
+
+  if (isIndexColumn) {
+    return (
+      <TableHead
+        style={{
+          width,
+          minWidth: width,
+          maxWidth: width,
+          position: "sticky",
+          left: 0,
+          zIndex: 10,
+        }}
+        className="border-r border-b bg-muted text-center px-1"
+      >
+        <div className="flex items-center justify-center h-8 text-muted-foreground text-xs font-semibold">
+          #
+        </div>
+      </TableHead>
+    );
+  }
+
   return (
     <TableHead
       draggable
@@ -64,54 +87,31 @@ export function TableHeaderCell({
           "border-l-2 border-l-blue-500"
       )}
     >
-      <div className="flex items-center gap-1">
-        <GripVertical className="size-4 text-muted-foreground opacity-50 group-hover/header:opacity-100" />
-        <Input
-          value={header}
-          onChange={(e) => onHeaderChange(colIndex, e.target.value)}
-          className="h-8 font-semibold border-none bg-transparent shadow-none focus-visible:ring-0 flex-1"
-          placeholder="Header"
+      <div className="flex items-center gap-1 h-8 w-full">
+        <GripVertical
+          className="size-4 text-muted-foreground opacity-50 group-hover/header:opacity-100 flex-shrink-0"
           onDragStart={(e) => e.stopPropagation()}
         />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-6 w-6"
-              title="Column Options"
-              onClick={(e) => e.stopPropagation()}
+        <ColumnHeaderPopover
+          open={popoverOpen}
+          onOpenChange={setPopoverOpen}
+          header={displayHeader}
+          colIndex={colIndex}
+          canDelete={canDelete}
+          onHeaderChange={onHeaderChange}
+          onDelete={onDelete}
+          onClearColumn={onClearColumn}
+          columnPrompt={columnPrompt}
+          onColumnPromptChange={onColumnPromptChange}
             >
-              <ChevronDown className="size-3" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem
-              onClick={(e) => {
-                e.stopPropagation();
-                onClearColumn(colIndex);
-              }}
-            >
-              <Trash2 className="size-4" />
-              Clear Column
-            </DropdownMenuItem>
-            {canDelete && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  variant="destructive"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDelete(colIndex);
-                  }}
+          <div
+            className="flex-1 font-semibold text-sm px-1 cursor-pointer hover:bg-muted/80 hover:underline rounded min-w-0 truncate"
+            onDragStart={(e) => e.stopPropagation()}
+            title={displayHeader}
                 >
-                  <X className="size-4" />
-                  Delete Column
-                </DropdownMenuItem>
-              </>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+            {displayHeader}
+          </div>
+        </ColumnHeaderPopover>
       </div>
       {/* Resize handle */}
       <div

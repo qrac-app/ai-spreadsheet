@@ -19,6 +19,7 @@ export const useSpreadsheetState = ({
   const [spreadsheetName, setSpreadsheetName] = useState<string>("");
   const [isInitialized, setIsInitialized] = useState(false);
   const [columnWidths, setColumnWidths] = useState<number[]>([]);
+  const [columnPrompts, setColumnPrompts] = useState<(string | undefined)[]>([]);
 
   const cells =
     useQuery(api.cells.getAll, spreadsheetId ? { spreadsheetId } : "skip") ||
@@ -73,6 +74,13 @@ export const useSpreadsheetState = ({
       ) {
         setHeaders(currentSpreadsheet.headers);
         setRows(currentSpreadsheet.rows);
+        // Load column prompts if available
+        if (currentSpreadsheet.columnPrompts) {
+          setColumnPrompts(currentSpreadsheet.columnPrompts);
+        } else {
+          // Initialize empty prompts array
+          setColumnPrompts(new Array(currentSpreadsheet.headers.length).fill(undefined));
+        }
         // Initialize column widths if not set (default 200px)
         if (columnWidths.length !== currentSpreadsheet.headers.length) {
           const defaultWidths = new Array(
@@ -81,7 +89,7 @@ export const useSpreadsheetState = ({
           setColumnWidths(defaultWidths);
         }
       } else {
-        setHeaders(["", "", "", ""]);
+        setHeaders(["Column 1", "Column 2", "Column 3", "Column 4"]);
         setRows([
           { rowIndex: 0, entityName: "" },
           { rowIndex: 1, entityName: "" },
@@ -89,6 +97,7 @@ export const useSpreadsheetState = ({
           { rowIndex: 3, entityName: "" },
         ]);
         setColumnWidths([200, 200, 200, 200]);
+        setColumnPrompts([undefined, undefined, undefined, undefined]);
       }
 
       lastSavedStateRef.current = {
@@ -179,6 +188,34 @@ export const useSpreadsheetState = ({
     updateSpreadsheet,
   ]);
 
+  // Save column prompts when they change
+  useEffect(() => {
+    if (!isInitialized || isLoadingRef.current || !spreadsheetId) {
+      return;
+    }
+
+    const timeoutId = setTimeout(() => {
+      updateSpreadsheet({
+        id: spreadsheetId,
+        columnPrompts: columnPrompts,
+      }).catch((error) => {
+        console.error("Error updating column prompts:", error);
+      });
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
+  }, [columnPrompts, spreadsheetId, isInitialized, updateSpreadsheet]);
+
+  const updateColumnPrompt = (colIndex: number, prompt: string) => {
+    const newPrompts = [...columnPrompts];
+    // Ensure array is long enough
+    while (newPrompts.length <= colIndex) {
+      newPrompts.push(undefined);
+    }
+    newPrompts[colIndex] = prompt || undefined;
+    setColumnPrompts(newPrompts);
+  };
+
   return {
     headers,
     setHeaders,
@@ -188,6 +225,8 @@ export const useSpreadsheetState = ({
     setSpreadsheetName,
     columnWidths,
     setColumnWidths,
+    columnPrompts,
+    updateColumnPrompt,
     cellMap,
     isInitialized,
   };

@@ -4,6 +4,8 @@ export interface Cell {
   value: string;
   status: "pending" | "processing" | "completed" | "error";
   error?: string;
+  justification?: string;
+  sources?: string[];
 }
 
 export interface SpreadsheetProps {

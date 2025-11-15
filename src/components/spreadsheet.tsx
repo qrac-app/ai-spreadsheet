@@ -1,8 +1,7 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useCallback } from "react";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { Id } from "@convex/_generated/dataModel";
-import { SidebarProvider } from "@/components/ui/sidebar";
 import { SpreadsheetHeader } from "@/components/spreadsheet/spreadsheet-header";
 import { SpreadsheetTable } from "@/components/spreadsheet/spreadsheet-table";
 import { useSpreadsheetState } from "@/hooks/use-spreadsheet-state";
@@ -12,6 +11,8 @@ import { useColumnResize } from "@/hooks/use-column-resize";
 import { exportToExcel, importFromFile } from "@/utils/excel-utils";
 import type { SpreadsheetProps } from "@/components/spreadsheet/types";
 import { AiSidebar } from "@/components/ai-sidebar";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
 
 export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
   const currentSpreadsheetId = spreadsheetId as Id<"spreadsheets">;
@@ -28,6 +29,8 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
     setSpreadsheetName,
     columnWidths,
     setColumnWidths,
+    columnPrompts,
+    updateColumnPrompt,
     cellMap,
   } = useSpreadsheetState({ spreadsheetId: currentSpreadsheetId });
 
@@ -61,15 +64,18 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
     }
   };
 
-  const addRow = () => {
+  const addRow = useCallback(() => {
     const newRowIndex =
       rows.length > 0 ? Math.max(...rows.map((r) => r.rowIndex)) + 1 : 0;
     setRows([...rows, { rowIndex: newRowIndex, entityName: "" }]);
-  };
+  }, [rows, setRows]);
 
   const addColumn = () => {
-    setHeaders([...headers, ""]);
+    const columnNumber = headers.length + 1;
+    setHeaders([...headers, `Column ${columnNumber}`]);
     setColumnWidths([...columnWidths, 200]);
+    // Add undefined prompt for new column (will be saved automatically)
+    updateColumnPrompt(headers.length, "");
   };
 
   const deleteColumn = (colIndex: number) => {
@@ -78,6 +84,19 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
     const newWidths = columnWidths.filter((_, idx) => idx !== colIndex);
     setHeaders(newHeaders);
     setColumnWidths(newWidths);
+    // Update prompts array - shift prompts after deleted column
+    for (let i = colIndex + 1; i < columnPrompts.length; i++) {
+      const prompt = columnPrompts[i];
+      if (prompt !== undefined) {
+        updateColumnPrompt(i - 1, prompt);
+      } else {
+        updateColumnPrompt(i - 1, "");
+      }
+    }
+    // Clear the last column's prompt
+    if (columnPrompts.length > 0) {
+      updateColumnPrompt(columnPrompts.length - 1, "");
+    }
   };
 
   const deleteRow = (rowIndex: number) => {
@@ -155,7 +174,6 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
           spreadsheetName={spreadsheetName}
           onNameChange={setSpreadsheetName}
           onAddColumn={addColumn}
-          onAddRow={addRow}
           onImport={() => fileInputRef.current?.click()}
           onDownload={handleDownloadExcel}
           onStartProcessing={handleStartProcessing}
@@ -165,7 +183,7 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
           fileInputRef={fileInputRef}
           onToggleAiSidebar={() => setIsAiSidebarOpen((previous) => !previous)}
         />
-        <div className="flex flex-1 flex-col overflow-hidden p-2 sm:p-3 min-h-0 max-w-full">
+        <div className="flex flex-1 flex-col overflow-hidden p-2 min-h-0 max-w-full gap-2">
           <SpreadsheetTable
             headers={headers}
             rows={rows}
@@ -174,8 +192,6 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
             spreadsheetId={currentSpreadsheetId}
             draggedColumnIndex={dragAndDrop.draggedColumnIndex}
             dragOverColumnIndex={dragAndDrop.dragOverColumnIndex}
-            draggedRowIndex={dragAndDrop.draggedRowIndex}
-            dragOverRowIndex={dragAndDrop.dragOverRowIndex}
             onHeaderChange={updateHeader}
             onDeleteColumn={deleteColumn}
             onClearColumn={handleClearColumn}
@@ -185,26 +201,28 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
             onColumnDragEnd={dragAndDrop.handleColumnDragEnd}
             onColumnDragOver={dragAndDrop.handleColumnDragOver}
             onColumnDrop={dragAndDrop.handleColumnDrop}
-            onRowDragStart={dragAndDrop.handleRowDragStart}
-            onRowDragEnd={dragAndDrop.handleRowDragEnd}
-            onRowDragOver={dragAndDrop.handleRowDragOver}
-            onRowDrop={dragAndDrop.handleRowDrop}
             onResizeStart={handleResizeStart}
+            columnPrompts={columnPrompts}
+            onColumnPromptChange={updateColumnPrompt}
+            onAddColumn={addColumn}
           />
+          <div className="flex flex-row items-center gap-4">
+            <Button onClick={addRow} size="sm">
+              <Plus className="size-4" />
+              <span className="text-sm font-medium">New entry</span>
+            </Button>
+            <span className="text-sm text-muted-foreground">
+              Records: {rows.length} {rows.length === 1 ? "row" : "rows"}
+            </span>
+          </div>
         </div>
       </div>
       {isAiSidebarOpen ? (
-        <SidebarProvider
-          className="w-fit flex-none"
-          open={isAiSidebarOpen}
-          onOpenChange={setIsAiSidebarOpen}
-        >
-          <AiSidebar
-            key={currentSpreadsheetId}
-            spreadsheetId={currentSpreadsheetId}
-            onClose={() => setIsAiSidebarOpen(false)}
-          />
-        </SidebarProvider>
+        <AiSidebar
+          key={currentSpreadsheetId}
+          spreadsheetId={currentSpreadsheetId}
+          onClose={() => setIsAiSidebarOpen(false)}
+        />
       ) : null}
     </div>
   );

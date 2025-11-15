@@ -143,6 +143,8 @@ export const set = mutation({
     row: v.number(),
     col: v.number(),
     value: v.string(),
+    sources: v.optional(v.array(v.string())),
+    justification: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const identity = await ctx.auth.getUserIdentity();
@@ -175,6 +177,8 @@ export const set = mutation({
       await ctx.db.patch(existing._id, {
         value: args.value,
         status: "completed",
+        sources: args.sources,
+        justification: args.justification,
       });
       return existing._id;
     } else {
@@ -184,6 +188,8 @@ export const set = mutation({
         col: args.col,
         value: args.value,
         status: "completed",
+        sources: args.sources,
+        justification: args.justification,
       });
     }
   },

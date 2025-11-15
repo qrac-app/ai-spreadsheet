@@ -14,6 +14,8 @@ export default defineSchema({
       v.literal("error")
     ),
     error: v.optional(v.string()),
+    justification: v.optional(v.string()),
+    sources: v.optional(v.array(v.string())),
   })
     .index("by_row_col", ["row", "col"])
     .index("by_spreadsheetId", ["spreadsheetId"]),
@@ -30,6 +32,7 @@ export default defineSchema({
     ),
     entityName: v.string(),
     property: v.string(),
+    customPrompt: v.optional(v.string()),
     error: v.optional(v.string()),
     threadId: v.optional(v.string()),
   })
@@ -40,6 +43,7 @@ export default defineSchema({
   spreadsheets: defineTable({
     name: v.string(),
     headers: v.array(v.string()),
+    columnPrompts: v.optional(v.array(v.union(v.string(), v.null()))),
     rows: v.array(
       v.object({
         rowIndex: v.number(),

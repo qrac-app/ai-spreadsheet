@@ -189,7 +189,7 @@ export function AiSidebar({ spreadsheetId, onClose }: AiSidebarProps) {
       side="right"
       variant="floating"
       collapsible="none"
-      className="h-svh border-l bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+      className="h-svh border-l bg-background/80 backdrop-blur supports-backdrop-filter:bg-background/60"
       style={SIDEBAR_STYLE}
     >
       <SidebarHeader className="border-b px-4 py-3">
@@ -223,8 +223,8 @@ export function AiSidebar({ spreadsheetId, onClose }: AiSidebarProps) {
           </div>
         </div>
       </SidebarHeader>
-      <SidebarContent className="flex flex-1 flex-col !overflow-hidden">
-        <div className="flex flex-1 min-h-0 flex-col gap-2 p-3">
+      <SidebarContent className="flex flex-1 flex-col">
+        <div className="flex flex-1 min-h-0 flex-col gap-2">
           {isInitializing ? (
             <div className="flex flex-1 items-center justify-center">
               <Spinner className="size-5" />
@@ -241,7 +241,7 @@ export function AiSidebar({ spreadsheetId, onClose }: AiSidebarProps) {
             </div>
           ) : (
             <>
-              <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border bg-card">
+              <div className="flex h-[calc(100%-10rem)] min-h-0 flex-col bg-card">
                 {showLoadMore ? (
                   <div className="border-b px-3 py-2">
                     <Button
@@ -284,7 +284,7 @@ export function AiSidebar({ spreadsheetId, onClose }: AiSidebarProps) {
                   <ConversationScrollButton />
                 </Conversation>
               </div>
-              <div className="pt-2">
+              <div className="p-2">
                 <PromptInput onSubmit={handleSubmit} className="w-full">
                   <PromptInputBody className="px-2 py-1">
                     <PromptInputTextarea placeholder="Ask the assistant about your spreadsheet..." />

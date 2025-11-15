@@ -33,7 +33,7 @@ function AppLayout() {
   }
 
   return (
-    <div className="flex min-h-svh w-full max-w-full overflow-x-hidden">
+    <div className="flex h-svh w-full max-w-full overflow-x-hidden">
       <SidebarProvider defaultOpen={true} className="flex-1 w-auto max-w-full">
         <AppSidebar />
         <SidebarInset className="flex flex-1 flex-col overflow-hidden min-w-0 max-w-full">

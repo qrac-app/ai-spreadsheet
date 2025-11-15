@@ -1,11 +1,12 @@
-import { Table, TableBody, TableHeader, TableRow } from "@/components/ui/table";
-import { cn } from "@/lib/utils";
+import { Table, TableBody, TableHeader, TableRow, TableHead } from "@/components/ui/table";
 import { TableHeaderCell } from "./table-header-cell";
 import { TableCell } from "./table-cell";
 import { getCellValue, getCellStatus } from "@/utils/cell-utils";
 import type { SpreadsheetRow } from "./types";
 import type { Cell } from "./types";
 import { Id } from "@convex/_generated/dataModel";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
 
 interface SpreadsheetTableProps {
   headers: string[];
@@ -15,8 +16,6 @@ interface SpreadsheetTableProps {
   spreadsheetId: Id<"spreadsheets">;
   draggedColumnIndex: number | null;
   dragOverColumnIndex: number | null;
-  draggedRowIndex: number | null;
-  dragOverRowIndex: number | null;
   onHeaderChange: (colIndex: number, value: string) => void;
   onDeleteColumn: (colIndex: number) => void;
   onClearColumn: (colIndex: number) => void;
@@ -26,11 +25,10 @@ interface SpreadsheetTableProps {
   onColumnDragEnd: (e: React.DragEvent) => void;
   onColumnDragOver: (e: React.DragEvent, colIndex: number) => void;
   onColumnDrop: (e: React.DragEvent, colIndex: number) => void;
-  onRowDragStart: (e: React.DragEvent, rowIndex: number) => void;
-  onRowDragEnd: (e: React.DragEvent) => void;
-  onRowDragOver: (e: React.DragEvent, rowIndex: number) => void;
-  onRowDrop: (e: React.DragEvent, rowIndex: number) => void;
   onResizeStart: (e: React.MouseEvent, colIndex: number) => void;
+  columnPrompts?: (string | undefined)[];
+  onColumnPromptChange: (colIndex: number, prompt: string) => void;
+  onAddColumn: () => void;
 }
 
 export function SpreadsheetTable({
@@ -41,8 +39,6 @@ export function SpreadsheetTable({
   spreadsheetId,
   draggedColumnIndex,
   dragOverColumnIndex,
-  draggedRowIndex,
-  dragOverRowIndex,
   onHeaderChange,
   onDeleteColumn,
   onClearColumn,
@@ -52,11 +48,10 @@ export function SpreadsheetTable({
   onColumnDragEnd,
   onColumnDragOver,
   onColumnDrop,
-  onRowDragStart,
-  onRowDragEnd,
-  onRowDragOver,
-  onRowDrop,
   onResizeStart,
+  columnPrompts,
+  onColumnPromptChange,
+  onAddColumn,
 }: SpreadsheetTableProps) {
   return (
     <div className="flex-1 overflow-x-auto overflow-y-auto border rounded-lg min-h-0 max-w-full **:data-[slot=table-container]:overflow-visible">
@@ -70,6 +65,24 @@ export function SpreadsheetTable({
       >
         <TableHeader>
           <TableRow className="border-b group">
+            {/* Index column header */}
+            <TableHeaderCell
+              header=""
+              colIndex={-1}
+              width={25}
+              draggedColumnIndex={null}
+              dragOverColumnIndex={null}
+              canDelete={false}
+              onHeaderChange={() => {}}
+              onDelete={() => {}}
+              onClearColumn={() => {}}
+              onDragStart={() => {}}
+              onDragEnd={() => {}}
+              onDragOver={() => {}}
+              onDrop={() => {}}
+              onResizeStart={() => {}}
+              isIndexColumn={true}
+            />
             {headers.map((header, colIndex) => (
               <TableHeaderCell
                 key={colIndex}
@@ -87,27 +100,49 @@ export function SpreadsheetTable({
                 onDragOver={onColumnDragOver}
                 onDrop={onColumnDrop}
                 onResizeStart={onResizeStart}
+                columnPrompt={columnPrompts?.[colIndex]}
+                onColumnPromptChange={onColumnPromptChange}
               />
             ))}
+            {/* Add Column button - sticky to the right */}
+            <TableHead
+              style={{
+                width: 120,
+                minWidth: 120,
+                maxWidth: 120,
+                position: "sticky",
+                right: 0,
+                zIndex: 10,
+              }}
+              className="border-r border-b bg-muted"
+            >
+              <Button
+                onClick={onAddColumn}
+                variant="ghost"
+                size="sm"
+                className="h-8 w-full justify-center gap-1.5 hover:bg-muted"
+                title="Add Column"
+              >
+                <Plus className="size-4" />
+                <span className="text-sm font-medium">Add</span>
+              </Button>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody className="[&_tr:last-child]:border-b">
-          {rows.map((row) => (
-            <TableRow
-              key={row.rowIndex}
-              draggable
-              onDragStart={(e) => onRowDragStart(e, row.rowIndex)}
-              onDragEnd={onRowDragEnd}
-              onDragOver={(e) => onRowDragOver(e, row.rowIndex)}
-              onDrop={(e) => onRowDrop(e, row.rowIndex)}
-              className={cn(
-                "border-b group cursor-move",
-                draggedRowIndex === row.rowIndex && "opacity-50",
-                dragOverRowIndex === row.rowIndex &&
-                  draggedRowIndex !== row.rowIndex &&
-                  "border-t-2 border-t-blue-500"
-              )}
-            >
+          {rows.map((row, index) => (
+            <TableRow key={row.rowIndex} className="border-b group">
+              {/* Index column cell */}
+              <TableCell
+                value={String(index + 1)}
+                status={null}
+                isEditable={false}
+                width={25}
+                rowIndex={row.rowIndex}
+                colIndex={-1}
+                spreadsheetId={spreadsheetId}
+                isIndexColumn={true}
+              />
               {headers.map((_, colIndex) => {
                 const value = getCellValue(
                   row.rowIndex,
@@ -117,6 +152,7 @@ export function SpreadsheetTable({
                 );
                 const status = getCellStatus(row.rowIndex, colIndex, cellMap);
                 const isEditable = colIndex === 0;
+                const cell = cellMap.get(`${row.rowIndex}-${colIndex}`);
                 return (
                   <TableCell
                     key={colIndex}
@@ -142,9 +178,22 @@ export function SpreadsheetTable({
                     rowIndex={row.rowIndex}
                     colIndex={colIndex}
                     spreadsheetId={spreadsheetId}
+                    cell={cell}
                   />
                 );
               })}
+              {/* Empty cell for Add Column column */}
+              <TableCell
+                value=""
+                status={null}
+                isEditable={false}
+                width={120}
+                rowIndex={row.rowIndex}
+                colIndex={-2}
+                spreadsheetId={spreadsheetId}
+                isIndexColumn={false}
+                isAddColumnColumn={true}
+              />
             </TableRow>
           ))}
         </TableBody>

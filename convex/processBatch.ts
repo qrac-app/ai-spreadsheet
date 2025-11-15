@@ -41,6 +41,8 @@ export const startProcessing = action({
 
       for (let colIndex = 1; colIndex < args.headers.length; colIndex++) {
         const property = args.headers[colIndex];
+        // Get custom prompt for this column if available
+        const customPrompt = spreadsheet.columnPrompts?.[colIndex] || undefined;
 
         // Check if cell already exists and has a value
         const existingCell = await ctx.runQuery(api.cells.get, {
@@ -57,6 +59,7 @@ export const startProcessing = action({
             col: colIndex,
             entityName: row.entityName,
             property: property,
+            customPrompt: customPrompt,
           });
 
           // Mark cell as pending
