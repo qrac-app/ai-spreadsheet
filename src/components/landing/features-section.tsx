@@ -5,44 +5,50 @@ import {
   CardHeader,
   CardTitle,
 } from "../ui/card";
-import { Zap, Search, Database, BarChart3, Globe, CheckCircle2 } from "lucide-react";
+import { Users, Zap, Globe, Webhook, Database, FileText, Upload } from "lucide-react";
 
 const features = [
   {
+    icon: Users,
+    title: "Unlimited Users",
+    description:
+      "Add unlimited team members to your workspace",
+  },
+  {
     icon: Zap,
-    title: "AI-Powered Auto-Fill",
+    title: "AI Data Enrichment",
     description:
-      "Ask questions like \"What is the price of iPhone 15?\" and watch your Excel cells fill automatically with real-time data.",
-  },
-  {
-    icon: Search,
-    title: "Web Search Integration",
-    description:
-      "Access up-to-date information from across the web. Our AI searches and extracts the exact data you need.",
-  },
-  {
-    icon: Database,
-    title: "Real-Time Updates",
-    description:
-      "All your data syncs instantly across devices. Work collaboratively with real-time updates powered by Convex.",
-  },
-  {
-    icon: BarChart3,
-    title: "Excel Import/Export",
-    description:
-      "Import your existing Excel files or export your work to Excel format. Full compatibility with your existing Excel workflow.",
+      "Automatically enhance your data with AI-powered insights. Support for Claude, GPT-4, Gemini, Perplexity, and Grok.",
   },
   {
     icon: Globe,
-    title: "Smart Data Extraction",
+    title: "Web Scraping",
     description:
-      "Extract specific properties and attributes from entities automatically. Perfect for product research and data analysis.",
+      "Extract data from any website automatically",
   },
   {
-    icon: CheckCircle2,
-    title: "Error Handling",
+    icon: Webhook,
+    title: "Receive Webhooks",
     description:
-      "Built-in error handling and status tracking. See exactly which cells are processing, completed, or need attention.",
+      "Get real-time data updates from external services",
+  },
+  {
+    icon: Database,
+    title: "API Columns",
+    description:
+      "Connect any of your apps - Apollo, Tally, Slack, Instantly, Zapier, and more",
+  },
+  {
+    icon: FileText,
+    title: "CSV Import & Export",
+    description:
+      "Import and export data in standard CSV format",
+  },
+  {
+    icon: Upload,
+    title: "File Processing",
+    description:
+      "Upload files with OCR and AI analysis. Supports PDF, PNG, CSV, DOC formats",
   },
 ];
 
@@ -55,10 +61,10 @@ export function FeaturesSection() {
       <div className="container mx-auto max-w-5xl px-6">
         <div className="text-center">
           <h2 className="text-balance text-4xl font-semibold lg:text-5xl">
-            Everything you need to work smarter
+            It's like ChatGPT, multiplied by thousands of rows
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Accelerate your Excel workflow with powerful AI features
+            Get inspired by playing with templates used by others
           </p>
         </div>
         <div className="mx-auto mt-8 grid max-w-sm gap-6 *:text-center md:mt-16 md:max-w-full md:grid-cols-2 lg:grid-cols-3">

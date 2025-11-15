@@ -11,52 +11,64 @@ import { Check } from "lucide-react";
 
 const plans = [
   {
-    name: "Free",
-    description: "Perfect for getting started",
+    name: "Pay-as-you-go",
+    description: "Good for those who use it from time to time and don't need fast execution",
     price: "$0",
     period: "/month",
     features: [
-      "Up to 3 spreadsheets",
-      "100 AI queries per month",
-      "Basic web search",
-      "Community support",
+      "Pay per AI credits usage",
+      "100% credit top-up fee",
+      "Slow processing (run 2 rows at a time)",
+      "Create up to 10 projects",
+      "Max 10 columns per project",
+      "Max 1000 rows per project",
+      "Invite team members",
+      "Discord support",
     ],
-    buttonText: "Get Started",
+    buttonText: "Buy Credits",
     buttonVariant: "outline" as const,
     href: "/sign-up",
   },
   {
     name: "Pro",
-    description: "For power users and teams",
-    price: "$29",
+    description: "For professionals working with data collection and enrichment",
+    price: "$20",
     period: "/month",
     features: [
-      "Unlimited spreadsheets",
-      "10,000 AI queries per month",
-      "Advanced web search",
-      "Excel import/export",
-      "Priority support",
-      "Real-time collaboration",
+      "$8.00 tokens included /month",
+      "28% credit top-up fee",
+      "Medium speed (run 8 rows at a time)",
+      "Medium priority",
+      "Unlimited projects",
+      "Unlimited columns per project",
+      "Unlimited rows per project",
+      "Invite team members",
+      "Live chat support",
     ],
-    buttonText: "Start Free Trial",
+    buttonText: "Start a 7-day trial",
     buttonVariant: "default" as const,
     href: "/sign-up",
     featured: true,
   },
   {
-    name: "Enterprise",
-    description: "For large organizations",
-    price: "Custom",
-    period: "",
+    name: "Business",
+    description: "For businesses looking to scale their operations",
+    price: "$249",
+    period: "/month",
     features: [
-      "Everything in Pro",
-      "Unlimited AI queries",
-      "Custom integrations",
-      "Dedicated support",
-      "SSO & advanced security",
-      "Custom SLA",
+      "$160.00 tokens included /month",
+      "15% credit top-up fee",
+      "Fastest speed (run 40 rows at a time)",
+      "Highest priority",
+      "Unlimited projects",
+      "Unlimited columns per project",
+      "Unlimited rows per project",
+      "Invite team members",
+      "Live chat + Founder's phone number",
+      "Support & Feature Priority",
+      "Custom Integrations",
     ],
-    buttonText: "Contact Sales",
+    buttonText: "Start Now",
     buttonVariant: "outline" as const,
     href: "/sign-up",
   },
@@ -69,10 +81,10 @@ export function PricingSection() {
         <div className="mx-auto max-w-6xl">
           <div className="text-center mb-16">
             <h2 className="text-balance text-4xl font-semibold lg:text-5xl">
-              Simple, transparent pricing
+              Start free. Pay for what you use.
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              Choose the plan that's right for you
+              Transparent pricing with pay-per-use token system scales perfectly with your data needs. Start for free, pay only for what you need.
             </p>
           </div>
           <div className="grid gap-6 md:grid-cols-3">

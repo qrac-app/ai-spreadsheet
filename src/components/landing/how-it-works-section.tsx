@@ -1,21 +1,21 @@
 const steps = [
   {
     number: 1,
-    title: "Create Your Excel Sheet",
+    title: "Connect Your Data Source",
     description:
-      "Set up your columns and rows in Acc-xcel. Define what data you want to collect.",
+      "Upload a CSV, connect your data source, or send webhooks. Tell AI what to find.",
   },
   {
     number: 2,
-    title: "Ask Questions",
+    title: "Deploy Research Agents",
     description:
-      "Enter entity names and properties. Our AI understands natural language queries.",
+      "Configure AI agents to automatically research and enrich your data. Use templates or create custom workflows.",
   },
   {
     number: 3,
-    title: "Watch It Accelerate",
+    title: "Get Enriched Data Back",
     description:
-      "Excel cells populate automatically with accurate, up-to-date information from the web. Work faster than ever.",
+      "Watch as your data gets automatically enriched with AI-powered insights. Get results back in minutes.",
   },
 ];
 

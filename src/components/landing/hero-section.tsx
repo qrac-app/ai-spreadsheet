@@ -44,7 +44,7 @@ export function HeroSection() {
             className="mb-6 text-balance text-5xl max-md:font-medium sm:text-6xl lg:text-7xl md:text-7xl lg:mt-16 xl:text-[5.25rem] font-serif italic font-medium tracking-tight bg-gradient-to-br from-foreground via-foreground/90 to-foreground/70 bg-clip-text"
             style={{ fontFamily: "'Cormorant Garamond', serif" }}
           >
-            Excel, accelerated by AI
+            Know everything about your leads with AI-powered research
           </TextEffect>
           <TextEffect
             per="line"
@@ -54,8 +54,7 @@ export function HeroSection() {
             as="p"
             className="mb-8 text-balance text-lg text-muted-foreground"
           >
-            Accelerate your Excel workflow with AI-powered automation. Ask
-            questions, get instant answers. Work faster, accomplish more.
+            Connect your data source, upload a CSV or send webhooks. Tell AI what to find, deploy research agents, get enriched data back in minutes.
           </TextEffect>
           <AnimatedGroup
             variants={{
@@ -73,7 +72,7 @@ export function HeroSection() {
           >
             <Button asChild size="lg" className="text-lg px-8">
               <Link to="/sign-up/$">
-                Get Started Free
+                Get started
                 <ArrowRight className="ml-2 size-4" />
               </Link>
             </Button>
@@ -83,7 +82,7 @@ export function HeroSection() {
               variant="outline"
               className="text-lg px-8"
             >
-              <Link to="/sign-in/$">Sign In</Link>
+              <Link to="/sign-in/$">Request a demo</Link>
             </Button>
           </AnimatedGroup>
         </div>
