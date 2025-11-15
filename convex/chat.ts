@@ -181,6 +181,82 @@ export const setThreadMappingInternal = internalMutation({
   },
 });
 
+// Update enabled MCPs for a thread
+export const updateThreadMcps = mutation({
+  args: {
+    spreadsheetId: v.id("spreadsheets"),
+    enabledMcpIds: v.array(v.id("mcpConnections")),
+  },
+  handler: async (ctx, args) => {
+    const userId = await requireUser(ctx);
+    
+    const spreadsheet = await ctx.db.get(args.spreadsheetId);
+    if (!spreadsheet) {
+      throw new Error("Spreadsheet not found");
+    }
+    if (spreadsheet.userId !== userId) {
+      throw new Error("Unauthorized");
+    }
+
+    // Verify all MCP IDs belong to the user
+    for (const mcpId of args.enabledMcpIds) {
+      const mcp = await ctx.db.get(mcpId);
+      if (!mcp || mcp.userId !== userId) {
+        throw new Error(`Unauthorized access to MCP connection: ${mcpId}`);
+      }
+    }
+
+    const mapping = await ctx.db
+      .query("chatThreads")
+      .withIndex("by_user_spreadsheet", (q) =>
+        q.eq("userId", userId).eq("spreadsheetId", args.spreadsheetId)
+      )
+      .first();
+
+    if (mapping) {
+      await ctx.db.patch(mapping._id, { enabledMcpIds: args.enabledMcpIds });
+    } else {
+      throw new Error("Thread mapping not found");
+    }
+  },
+});
+
+// Get enabled MCPs for a thread
+export const getThreadMcps = query({
+  args: {
+    spreadsheetId: v.id("spreadsheets"),
+  },
+  handler: async (ctx, args) => {
+    const userId = await requireUser(ctx);
+    
+    const mapping = await ctx.db
+      .query("chatThreads")
+      .withIndex("by_user_spreadsheet", (q) =>
+        q.eq("userId", userId).eq("spreadsheetId", args.spreadsheetId)
+      )
+      .first();
+
+    if (!mapping) {
+      return { enabledMcpIds: [] };
+    }
+
+    // Fetch the actual MCP connection details
+    const enabledMcps = mapping.enabledMcpIds
+      ? await Promise.all(
+          mapping.enabledMcpIds.map(async (id) => {
+            const mcp = await ctx.db.get(id);
+            return mcp;
+          })
+        )
+      : [];
+
+    return {
+      enabledMcpIds: mapping.enabledMcpIds ?? [],
+      enabledMcps: enabledMcps.filter((mcp) => mcp !== null),
+    };
+  },
+});
+
 export const listThreadMessages = query({
   args: {
     threadId: v.string(),
@@ -210,6 +286,7 @@ export const sendMessage = mutation({
   args: {
     threadId: v.string(),
     prompt: v.string(),
+    spreadsheetId: v.optional(v.id("spreadsheets")),
   },
   handler: async (ctx, args) => {
     const userId = await requireUser(ctx);
@@ -221,26 +298,14 @@ export const sendMessage = mutation({
       userId,
     });
 
-    await ctx.scheduler.runAfter(0, internal.chat.generateResponse, {
+    await ctx.scheduler.runAfter(0, internal.chatActions.generateResponse, {
       threadId: args.threadId,
       promptMessageId: messageId,
       userId,
+      spreadsheetId: args.spreadsheetId,
     });
   },
 });
 
-export const generateResponse = internalAction({
-  args: {
-    threadId: v.string(),
-    promptMessageId: v.string(),
-    userId: v.string(),
-  },
-  handler: async (ctx, args) => {
-    await chatAgent.generateText(
-      ctx,
-      { threadId: args.threadId, userId: args.userId },
-      { promptMessageId: args.promptMessageId }
-    );
-  },
-});
+// generateResponse moved to chatActions.ts (Node.js runtime)
 

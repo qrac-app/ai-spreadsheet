@@ -11,7 +11,11 @@
 import type * as agent from "../agent.js";
 import type * as cells from "../cells.js";
 import type * as chat from "../chat.js";
+import type * as chatActions from "../chatActions.js";
 import type * as jobs from "../jobs.js";
+import type * as mcp from "../mcp.js";
+import type * as mcpStatus from "../mcpStatus.js";
+import type * as mcpTools from "../mcpTools.js";
 import type * as processBatch from "../processBatch.js";
 import type * as spreadsheetState from "../spreadsheetState.js";
 
@@ -33,7 +37,11 @@ declare const fullApi: ApiFromModules<{
   agent: typeof agent;
   cells: typeof cells;
   chat: typeof chat;
+  chatActions: typeof chatActions;
   jobs: typeof jobs;
+  mcp: typeof mcp;
+  mcpStatus: typeof mcpStatus;
+  mcpTools: typeof mcpTools;
   processBatch: typeof processBatch;
   spreadsheetState: typeof spreadsheetState;
 }>;

@@ -11,7 +11,9 @@ export const useDragAndDrop = (
   setHeaders: (headers: string[]) => void,
   setRows: (rows: SpreadsheetRow[]) => void,
   columnWidths: number[],
-  setColumnWidths: (widths: number[] | ((prev: number[]) => number[])) => void
+  setColumnWidths: (widths: number[] | ((prev: number[]) => number[])) => void,
+  columnDependencies: number[][],
+  setColumnDependencies: (deps: number[][]) => void
 ) => {
   const reorderColumns = useMutation(
     api.cells.reorderColumns
@@ -92,6 +94,39 @@ export const useDragAndDrop = (
     const [draggedWidth] = newWidths.splice(draggedColumnIndex, 1);
     newWidths.splice(dropIndex, 0, draggedWidth);
     setColumnWidths(newWidths);
+
+    // Move column dependencies as well
+    const newDependencies = [...columnDependencies];
+    const [draggedDeps] = newDependencies.splice(draggedColumnIndex, 1);
+    newDependencies.splice(dropIndex, 0, draggedDeps);
+    
+    // Update dependency references to reflect new column positions
+    const columnMapping: Record<number, number> = {};
+    for (let i = 0; i < headers.length; i++) {
+      if (i === draggedColumnIndex) {
+        columnMapping[i] = dropIndex;
+      } else if (draggedColumnIndex < dropIndex) {
+        // Column dragged right
+        if (i > draggedColumnIndex && i <= dropIndex) {
+          columnMapping[i] = i - 1;
+        } else {
+          columnMapping[i] = i;
+        }
+      } else {
+        // Column dragged left
+        if (i >= dropIndex && i < draggedColumnIndex) {
+          columnMapping[i] = i + 1;
+        } else {
+          columnMapping[i] = i;
+        }
+      }
+    }
+    
+    // Update all dependency arrays to use new column indices
+    const updatedDependencies = newDependencies.map((deps) =>
+      deps.map((dep) => columnMapping[dep] ?? dep)
+    );
+    setColumnDependencies(updatedDependencies);
 
     // Create mapping of old indices to new indices
     // Build the mapping by tracking which position each old index moves to

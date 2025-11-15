@@ -11,6 +11,7 @@ interface SpreadsheetTableProps {
   headers: string[];
   rows: SpreadsheetRow[];
   columnWidths: number[];
+  columnDependencies: number[][];
   cellMap: Map<string, Cell>;
   spreadsheetId: Id<"spreadsheets">;
   draggedColumnIndex: number | null;
@@ -31,12 +32,14 @@ interface SpreadsheetTableProps {
   onRowDragOver: (e: React.DragEvent, rowIndex: number) => void;
   onRowDrop: (e: React.DragEvent, rowIndex: number) => void;
   onResizeStart: (e: React.MouseEvent, colIndex: number) => void;
+  onUpdateColumnDependencies: (colIndex: number, dependencies: number[]) => void;
 }
 
 export function SpreadsheetTable({
   headers,
   rows,
   columnWidths,
+  columnDependencies,
   cellMap,
   spreadsheetId,
   draggedColumnIndex,
@@ -57,6 +60,7 @@ export function SpreadsheetTable({
   onRowDragOver,
   onRowDrop,
   onResizeStart,
+  onUpdateColumnDependencies,
 }: SpreadsheetTableProps) {
   return (
     <div className="flex-1 overflow-x-auto overflow-y-auto border rounded-lg min-h-0 max-w-full **:data-[slot=table-container]:overflow-visible">
@@ -79,6 +83,8 @@ export function SpreadsheetTable({
                 draggedColumnIndex={draggedColumnIndex}
                 dragOverColumnIndex={dragOverColumnIndex}
                 canDelete={headers.length > 1}
+                headers={headers}
+                columnDependencies={columnDependencies[colIndex] || []}
                 onHeaderChange={onHeaderChange}
                 onDelete={onDeleteColumn}
                 onClearColumn={onClearColumn}
@@ -87,6 +93,7 @@ export function SpreadsheetTable({
                 onDragOver={onColumnDragOver}
                 onDrop={onColumnDrop}
                 onResizeStart={onResizeStart}
+                onUpdateColumnDependencies={onUpdateColumnDependencies}
               />
             ))}
           </TableRow>
@@ -117,12 +124,37 @@ export function SpreadsheetTable({
                 );
                 const status = getCellStatus(row.rowIndex, colIndex, cellMap);
                 const isEditable = colIndex === 0;
+                // Check if dependencies are met for this cell
+                const dependencies = columnDependencies[colIndex] || [];
+                const dependenciesMet = dependencies.every((depColIndex) => {
+                  if (depColIndex === 0) {
+                    // Entity name column - must have a value
+                    const depValue = rows.find((r) => r.rowIndex === row.rowIndex)?.entityName || "";
+                    return depValue.trim() !== "";
+                  } else {
+                    // Other columns - check if cell has a completed value
+                    // For AI-generated cells, status must be "completed"
+                    // For manually filled cells, just having a value is enough
+                    const depCell = cellMap.get(`${row.rowIndex}-${depColIndex}`);
+                    if (!depCell || !depCell.value || depCell.value.trim() === "") {
+                      return false;
+                    }
+                    // If cell has a status, it's AI-generated, so check if it's completed
+                    if (depCell.status) {
+                      return depCell.status === "completed";
+                    }
+                    // No status means manually filled, so value is enough
+                    return true;
+                  }
+                });
+                const isDisabled = !isEditable && dependencies.length > 0 && !dependenciesMet;
                 return (
                   <TableCell
                     key={colIndex}
                     value={value}
                     status={status}
                     isEditable={isEditable}
+                    isDisabled={isDisabled}
                     width={columnWidths[colIndex] || 200}
                     placeholder={isEditable ? "Entity name" : undefined}
                     onValueChange={

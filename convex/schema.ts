@@ -40,6 +40,7 @@ export default defineSchema({
   spreadsheets: defineTable({
     name: v.string(),
     headers: v.array(v.string()),
+    columnDependencies: v.optional(v.array(v.array(v.number()))), // Array where each index corresponds to a column, containing array of column indices it depends on
     rows: v.array(
       v.object({
         rowIndex: v.number(),
@@ -55,7 +56,24 @@ export default defineSchema({
     spreadsheetId: v.id("spreadsheets"),
     threadId: v.string(),
     userId: v.string(),
+    enabledMcpIds: v.optional(v.array(v.id("mcpConnections"))),
   })
     .index("by_user_spreadsheet", ["userId", "spreadsheetId"])
     .index("by_threadId", ["threadId"]),
+
+  mcpConnections: defineTable({
+    userId: v.string(),
+    name: v.string(),
+    serverUrl: v.string(),
+    transport: v.union(v.literal("stdio"), v.literal("sse"), v.literal("websocket")),
+    command: v.optional(v.string()), // For stdio transport
+    args: v.optional(v.array(v.string())), // For stdio transport
+    headers: v.optional(v.record(v.string(), v.string())), // For SSE/WebSocket auth
+    enabled: v.boolean(),
+    description: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_userId", ["userId"])
+    .index("by_userId_enabled", ["userId", "enabled"]),
 });

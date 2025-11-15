@@ -46,8 +46,10 @@ import {
   ChevronsUpDown,
   Moon,
   Sun,
+  Plug,
 } from "lucide-react";
 import { useTheme } from "./theme-provider";
+import { McpManager } from "./mcp-manager";
 
 // Helper to get spreadsheetId from route - can be on /s/$spreadsheetId or other routes
 function useCurrentSpreadsheetId() {
@@ -76,6 +78,7 @@ export default function AppSidebar() {
 
   const [newSpreadsheetName, setNewSpreadsheetName] = useState<string>("");
   const [showNewDialog, setShowNewDialog] = useState(false);
+  const [showMcpDialog, setShowMcpDialog] = useState(false);
 
   const handleCreateSpreadsheet = async () => {
     if (!newSpreadsheetName.trim()) {
@@ -258,6 +261,11 @@ export default function AppSidebar() {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => setShowMcpDialog(true)}>
+                    <Plug className="size-4" />
+                    MCP Connections
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem
                     onClick={() =>
                       setTheme(theme === "light" ? "dark" : "light")
@@ -314,6 +322,19 @@ export default function AppSidebar() {
               Cancel
             </Button>
             <Button onClick={handleCreateSpreadsheet}>Create</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showMcpDialog} onOpenChange={setShowMcpDialog}>
+        <DialogContent className="!max-w-6xl sm:!max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
+          <div className="flex-1 overflow-y-auto min-h-0">
+            <McpManager />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowMcpDialog(false)}>
+              Close
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

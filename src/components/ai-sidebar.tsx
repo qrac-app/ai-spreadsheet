@@ -30,6 +30,7 @@ import { Actions, Action } from "./ai-elements/actions";
 import { Sidebar, SidebarContent, SidebarHeader } from "./ui/sidebar";
 import { Button } from "./ui/button";
 import { Spinner } from "./ui/spinner";
+import { McpSelector } from "./mcp-selector";
 import type { Id } from "../../convex/_generated/dataModel";
 
 const SIDEBAR_STYLE: CSSProperties = {
@@ -140,6 +141,7 @@ export function AiSidebar({ spreadsheetId, onClose }: AiSidebarProps) {
         await sendMessageMutation({
           threadId,
           prompt,
+          spreadsheetId,
         });
         setInputStatus("streaming");
       } catch (error) {
@@ -201,6 +203,7 @@ export function AiSidebar({ spreadsheetId, onClose }: AiSidebarProps) {
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <McpSelector spreadsheetId={spreadsheetId} />
             <Button
               size="sm"
               variant="ghost"

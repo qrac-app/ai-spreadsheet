@@ -21,6 +21,7 @@ interface TableCellProps {
   value: string;
   status: Cell["status"] | null;
   isEditable: boolean;
+  isDisabled?: boolean;
   width: number;
   placeholder?: string;
   onValueChange?: (value: string) => void;
@@ -36,6 +37,7 @@ export function TableCell({
   value,
   status,
   isEditable,
+  isDisabled = false,
   width,
   placeholder,
   onValueChange,
@@ -101,7 +103,8 @@ export function TableCell({
     <UITableCell
       className={cn(
         isEditable ? "" : getCellClassName(status),
-        "border-r whitespace-normal wrap-break-word"
+        "border-r whitespace-normal wrap-break-word",
+        isDisabled && "opacity-50 cursor-not-allowed bg-muted/30"
       )}
       style={{
         width,
@@ -146,7 +149,12 @@ export function TableCell({
           )}
         >
           {status !== "completed" && getStatusBadge(status)}
-          {canClarify ? (
+          {isDisabled && (
+            <div className="text-xs text-muted-foreground mb-1">
+              Fill dependent columns first
+            </div>
+          )}
+          {canClarify && !isDisabled ? (
             <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
               <div
                 className={cn(

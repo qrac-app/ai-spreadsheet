@@ -28,6 +28,8 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
     setSpreadsheetName,
     columnWidths,
     setColumnWidths,
+    columnDependencies,
+    setColumnDependencies,
     cellMap,
   } = useSpreadsheetState({ spreadsheetId: currentSpreadsheetId });
 
@@ -44,7 +46,9 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
     setHeaders,
     setRows,
     columnWidths,
-    setColumnWidths
+    setColumnWidths,
+    columnDependencies,
+    setColumnDependencies
   );
 
   const { handleResizeStart } = useColumnResize(columnWidths, setColumnWidths);
@@ -70,14 +74,20 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
   const addColumn = () => {
     setHeaders([...headers, ""]);
     setColumnWidths([...columnWidths, 200]);
+    setColumnDependencies([...columnDependencies, []]);
   };
 
   const deleteColumn = (colIndex: number) => {
     if (headers.length <= 1) return; // Don't delete the last column
     const newHeaders = headers.filter((_, idx) => idx !== colIndex);
     const newWidths = columnWidths.filter((_, idx) => idx !== colIndex);
+    // Remove dependencies on deleted column and adjust indices
+    const newDependencies = columnDependencies
+      .filter((_, idx) => idx !== colIndex)
+      .map((deps) => deps.filter((dep) => dep !== colIndex).map((dep) => dep > colIndex ? dep - 1 : dep));
     setHeaders(newHeaders);
     setColumnWidths(newWidths);
+    setColumnDependencies(newDependencies);
   };
 
   const deleteRow = (rowIndex: number) => {
@@ -105,6 +115,23 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
       }
       setColumnWidths(newWidths);
     }
+    // Ensure column dependencies exist for this column
+    if (colIndex >= columnDependencies.length) {
+      const newDependencies = [...columnDependencies];
+      while (newDependencies.length <= colIndex) {
+        newDependencies.push([]);
+      }
+      setColumnDependencies(newDependencies);
+    }
+  };
+
+  const updateColumnDependencies = (colIndex: number, dependencies: number[]) => {
+    const newDependencies = [...columnDependencies];
+    while (newDependencies.length <= colIndex) {
+      newDependencies.push([]);
+    }
+    newDependencies[colIndex] = dependencies;
+    setColumnDependencies(newDependencies);
   };
 
   const handleDownloadExcel = () => {
@@ -123,6 +150,9 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
         // Initialize column widths
         const defaultWidths = new Array(result.headers.length).fill(200);
         setColumnWidths(defaultWidths);
+        // Initialize column dependencies
+        const defaultDependencies = new Array(result.headers.length).fill(null).map(() => []);
+        setColumnDependencies(defaultDependencies);
         // Clear the file input
         if (fileInputRef.current) {
           fileInputRef.current.value = "";
@@ -170,6 +200,7 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
             headers={headers}
             rows={rows}
             columnWidths={columnWidths}
+            columnDependencies={columnDependencies}
             cellMap={cellMap}
             spreadsheetId={currentSpreadsheetId}
             draggedColumnIndex={dragAndDrop.draggedColumnIndex}
@@ -190,6 +221,7 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
             onRowDragOver={dragAndDrop.handleRowDragOver}
             onRowDrop={dragAndDrop.handleRowDrop}
             onResizeStart={handleResizeStart}
+            onUpdateColumnDependencies={updateColumnDependencies}
           />
         </div>
       </div>

@@ -19,6 +19,7 @@ export const useSpreadsheetState = ({
   const [spreadsheetName, setSpreadsheetName] = useState<string>("");
   const [isInitialized, setIsInitialized] = useState(false);
   const [columnWidths, setColumnWidths] = useState<number[]>([]);
+  const [columnDependencies, setColumnDependencies] = useState<number[][]>([]);
 
   const cells =
     useQuery(api.cells.getAll, spreadsheetId ? { spreadsheetId } : "skip") ||
@@ -34,6 +35,7 @@ export const useSpreadsheetState = ({
   const lastSavedStateRef = useRef<{
     headers: string[];
     rows: SpreadsheetRow[];
+    columnDependencies: number[][];
   } | null>(null);
   const isSavingRef = useRef(false);
   const lastLoadedSpreadsheetIdRef = useRef<Id<"spreadsheets"> | null>(null);
@@ -73,6 +75,12 @@ export const useSpreadsheetState = ({
       ) {
         setHeaders(currentSpreadsheet.headers);
         setRows(currentSpreadsheet.rows);
+        // Initialize column dependencies if not set
+        if (currentSpreadsheet.columnDependencies) {
+          setColumnDependencies(currentSpreadsheet.columnDependencies);
+        } else {
+          setColumnDependencies(new Array(currentSpreadsheet.headers.length).fill(null).map(() => []));
+        }
         // Initialize column widths if not set (default 200px)
         if (columnWidths.length !== currentSpreadsheet.headers.length) {
           const defaultWidths = new Array(
@@ -89,11 +97,13 @@ export const useSpreadsheetState = ({
           { rowIndex: 3, entityName: "" },
         ]);
         setColumnWidths([200, 200, 200, 200]);
+        setColumnDependencies([[], [], [], []]);
       }
 
       lastSavedStateRef.current = {
         headers: currentSpreadsheet.headers,
         rows: currentSpreadsheet.rows,
+        columnDependencies: currentSpreadsheet.columnDependencies || [],
       };
       lastLoadedSpreadsheetIdRef.current = spreadsheetId;
       setIsInitialized(true);
@@ -104,6 +114,7 @@ export const useSpreadsheetState = ({
       lastSavedStateRef.current = {
         headers: currentSpreadsheet.headers,
         rows: currentSpreadsheet.rows,
+        columnDependencies: currentSpreadsheet.columnDependencies || [],
       };
       isSavingRef.current = false;
     }
@@ -116,7 +127,7 @@ export const useSpreadsheetState = ({
     }
 
     // Check if state actually changed
-    const currentState = { headers, rows };
+    const currentState = { headers, rows, columnDependencies };
     if (lastSavedStateRef.current) {
       const headersMatch =
         JSON.stringify(currentState.headers) ===
@@ -124,8 +135,11 @@ export const useSpreadsheetState = ({
       const rowsMatch =
         JSON.stringify(currentState.rows) ===
         JSON.stringify(lastSavedStateRef.current.rows);
+      const dependenciesMatch =
+        JSON.stringify(currentState.columnDependencies) ===
+        JSON.stringify(lastSavedStateRef.current.columnDependencies);
 
-      if (headersMatch && rowsMatch) {
+      if (headersMatch && rowsMatch && dependenciesMatch) {
         // No changes, don't save
         return;
       }
@@ -139,9 +153,10 @@ export const useSpreadsheetState = ({
           id: spreadsheetId,
           headers,
           rows,
+          columnDependencies,
         })
           .then(() => {
-            lastSavedStateRef.current = { headers, rows };
+            lastSavedStateRef.current = { headers, rows, columnDependencies };
           })
           .catch((error) => {
             console.error("Error saving spreadsheet state:", error);
@@ -151,7 +166,7 @@ export const useSpreadsheetState = ({
     }, 500); // Increased debounce to 500ms to reduce save frequency
 
     return () => clearTimeout(timeoutId);
-  }, [headers, rows, isInitialized, spreadsheetId, updateSpreadsheet]);
+  }, [headers, rows, columnDependencies, isInitialized, spreadsheetId, updateSpreadsheet]);
 
   // Save spreadsheet name when it changes
   useEffect(() => {
@@ -188,6 +203,8 @@ export const useSpreadsheetState = ({
     setSpreadsheetName,
     columnWidths,
     setColumnWidths,
+    columnDependencies,
+    setColumnDependencies,
     cellMap,
     isInitialized,
   };

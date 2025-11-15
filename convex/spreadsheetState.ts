@@ -85,6 +85,7 @@ export const update = mutation({
     id: v.id("spreadsheets"),
     name: v.optional(v.string()),
     headers: v.optional(v.array(v.string())),
+    columnDependencies: v.optional(v.array(v.array(v.number()))),
     rows: v.optional(
       v.array(
         v.object({
@@ -112,6 +113,7 @@ export const update = mutation({
     const updates: any = {};
     if (args.name !== undefined) updates.name = args.name;
     if (args.headers !== undefined) updates.headers = args.headers;
+    if (args.columnDependencies !== undefined) updates.columnDependencies = args.columnDependencies;
     if (args.rows !== undefined) updates.rows = args.rows;
 
     await ctx.db.patch(args.id, updates);

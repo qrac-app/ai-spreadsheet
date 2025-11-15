@@ -7,8 +7,13 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuLabel,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
-import { GripVertical, X, ChevronDown, Trash2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { GripVertical, X, ChevronDown, Trash2, Link } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface TableHeaderCellProps {
@@ -18,6 +23,8 @@ interface TableHeaderCellProps {
   draggedColumnIndex: number | null;
   dragOverColumnIndex: number | null;
   canDelete: boolean;
+  headers: string[];
+  columnDependencies: number[];
   onHeaderChange: (colIndex: number, value: string) => void;
   onDelete: (colIndex: number) => void;
   onClearColumn: (colIndex: number) => void;
@@ -26,6 +33,7 @@ interface TableHeaderCellProps {
   onDragOver: (e: React.DragEvent, colIndex: number) => void;
   onDrop: (e: React.DragEvent, colIndex: number) => void;
   onResizeStart: (e: React.MouseEvent, colIndex: number) => void;
+  onUpdateColumnDependencies: (colIndex: number, dependencies: number[]) => void;
 }
 
 export function TableHeaderCell({
@@ -35,6 +43,8 @@ export function TableHeaderCell({
   draggedColumnIndex,
   dragOverColumnIndex,
   canDelete,
+  headers,
+  columnDependencies,
   onHeaderChange,
   onDelete,
   onClearColumn,
@@ -43,7 +53,20 @@ export function TableHeaderCell({
   onDragOver,
   onDrop,
   onResizeStart,
+  onUpdateColumnDependencies,
 }: TableHeaderCellProps) {
+  const handleToggleDependency = (depColIndex: number) => {
+    const newDependencies = columnDependencies.includes(depColIndex)
+      ? columnDependencies.filter((idx) => idx !== depColIndex)
+      : [...columnDependencies, depColIndex];
+    onUpdateColumnDependencies(colIndex, newDependencies);
+  };
+
+  // Get available columns (exclude current column)
+  const availableColumns = headers
+    .map((_, idx) => idx)
+    .filter((idx) => idx !== colIndex);
+
   return (
     <TableHead
       draggable
@@ -85,7 +108,45 @@ export function TableHeaderCell({
               <ChevronDown className="size-3" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger onClick={(e) => e.stopPropagation()}>
+                <Link className="size-4" />
+                Column Dependencies
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                {availableColumns.length === 0 ? (
+                  <DropdownMenuLabel className="text-muted-foreground text-xs">
+                    No other columns available
+                  </DropdownMenuLabel>
+                ) : (
+                  availableColumns.map((depColIndex) => {
+                    const depHeader = depColIndex === 0 
+                      ? "Entity Name" 
+                      : (headers[depColIndex] || `Column ${depColIndex + 1}`);
+                    const isSelected = columnDependencies.includes(depColIndex);
+                    return (
+                      <DropdownMenuItem
+                        key={depColIndex}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleDependency(depColIndex);
+                        }}
+                        className="flex items-center gap-2"
+                      >
+                        <Checkbox
+                          checked={isSelected}
+                          onCheckedChange={() => handleToggleDependency(depColIndex)}
+                          onClick={(e) => e.stopPropagation()}
+                        />
+                        <span className="truncate">{depHeader}</span>
+                      </DropdownMenuItem>
+                    );
+                  })
+                )}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={(e) => {
                 e.stopPropagation();
