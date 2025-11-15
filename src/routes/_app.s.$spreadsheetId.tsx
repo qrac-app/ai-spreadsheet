@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { api } from "../../convex/_generated/api";
 import { Id } from "../../convex/_generated/dataModel";
 import Spreadsheet from "../components/spreadsheet";
@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { convexQuery } from "@convex-dev/react-query";
 import { Spinner } from "@/components/ui/spinner";
 import { useConvexAuth } from "convex/react";
+import { useEffect } from "react";
 
 export const Route = createFileRoute("/_app/s/$spreadsheetId")({
   loader: async (opts) => {
@@ -33,7 +34,8 @@ export const Route = createFileRoute("/_app/s/$spreadsheetId")({
 
 function SpreadsheetPage() {
   const { spreadsheetId } = Route.useParams();
-  const { isAuthenticated } = useConvexAuth();
+  const { isAuthenticated, isLoading } = useConvexAuth();
+  const navigate = useNavigate();
   const {
     data: spreadsheet,
     isPending,
@@ -46,8 +48,14 @@ function SpreadsheetPage() {
     enabled: isAuthenticated,
   });
 
-  // Wait for auth to be ready
-  if (!isAuthenticated) {
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      navigate({ to: "/sign-in", replace: true });
+    }
+  }, [isAuthenticated, isLoading, navigate]);
+
+  // Show loading state while checking auth
+  if (isLoading) {
     return (
       <div className="flex flex-1 items-center justify-center">
         <div className="flex flex-col items-center gap-2">
@@ -58,6 +66,11 @@ function SpreadsheetPage() {
         </div>
       </div>
     );
+  }
+
+  // Don't render if not authenticated (redirect will happen)
+  if (!isAuthenticated) {
+    return null;
   }
 
   if (isPending) {

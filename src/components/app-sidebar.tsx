@@ -127,7 +127,7 @@ export default function AppSidebar() {
                   <FileSpreadsheet className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">AI Spreadsheet</span>
+                  <span className="truncate font-medium">Acc-xcel</span>
                   <span className="truncate text-xs">Your Workspace</span>
                 </div>
               </SidebarMenuButton>

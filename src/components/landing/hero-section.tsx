@@ -35,15 +35,16 @@ export function HeroSection() {
             className="mb-6 inline-flex items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm shadow-sm shadow-zinc-950/5"
           >
             <Sparkles className="size-4 text-primary" />
-            <span className="font-medium">Powered by AI</span>
+            <span className="font-medium">POWERED BY AI</span>
           </AnimatedGroup>
           <TextEffect
             preset="fade-in-blur"
             speedSegment={0.5}
             as="h1"
-            className="mb-6 text-balance text-5xl max-md:font-semibold sm:text-6xl lg:text-7xl md:text-7xl lg:mt-16 xl:text-[5.25rem]"
+            className="mb-6 text-balance text-5xl max-md:font-medium sm:text-6xl lg:text-7xl md:text-7xl lg:mt-16 xl:text-[5.25rem] font-serif italic font-medium tracking-tight bg-gradient-to-br from-foreground via-foreground/90 to-foreground/70 bg-clip-text"
+            style={{ fontFamily: "'Cormorant Garamond', serif" }}
           >
-            Spreadsheets that think for you
+            Excel, accelerated by AI
           </TextEffect>
           <TextEffect
             per="line"
@@ -53,8 +54,8 @@ export function HeroSection() {
             as="p"
             className="mb-8 text-balance text-lg text-muted-foreground"
           >
-            Automatically fill your spreadsheets with real-time data using AI.
-            Just ask questions, and watch your cells populate instantly.
+            Accelerate your Excel workflow with AI-powered automation. Ask
+            questions, get instant answers. Work faster, accomplish more.
           </TextEffect>
           <AnimatedGroup
             variants={{
@@ -71,7 +72,7 @@ export function HeroSection() {
             className="flex flex-col items-center justify-center gap-4 sm:flex-row"
           >
             <Button asChild size="lg" className="text-lg px-8">
-              <Link to="/sign-up">
+              <Link to="/sign-up/$">
                 Get Started Free
                 <ArrowRight className="ml-2 size-4" />
               </Link>
@@ -82,7 +83,7 @@ export function HeroSection() {
               variant="outline"
               className="text-lg px-8"
             >
-              <Link to="/sign-in">Sign In</Link>
+              <Link to="/sign-in/$">Sign In</Link>
             </Button>
           </AnimatedGroup>
         </div>

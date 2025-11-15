@@ -7,9 +7,9 @@ import {
 
 const faqs = [
   {
-    question: "How does AI Spreadsheet work?",
+    question: "How does Acc-xcel work?",
     answer:
-      "AI Spreadsheet uses advanced AI to automatically fill your spreadsheets with real-time data. Simply ask questions in natural language, and our AI searches the web, extracts relevant information, and populates your cells automatically.",
+      "Acc-xcel uses advanced AI to automatically fill your spreadsheets with real-time data. Simply ask questions in natural language, and our AI searches the web, extracts relevant information, and populates your cells automatically. It's like Excel, but accelerated with AI.",
   },
   {
     question: "What data sources does it use?",
@@ -48,7 +48,7 @@ export function FaqSection() {
               Frequently asked questions
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              Everything you need to know about AI Spreadsheet
+              Everything you need to know about Acc-xcel
             </p>
           </div>
           <Accordion type="single" collapsible className="w-full">

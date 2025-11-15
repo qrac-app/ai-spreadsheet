@@ -9,10 +9,10 @@ export function CtaSection() {
         <div className="mx-auto max-w-5xl">
           <div className="text-center">
             <h2 className="text-balance text-4xl font-semibold lg:text-5xl">
-              Ready to transform your spreadsheets?
+              Ready to accelerate your Excel workflow?
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              Join thousands of users who are already working smarter with AI
+              Join thousands of users who are already working faster with Acc-xcel
             </p>
             <div className="mt-12 flex flex-wrap justify-center gap-4">
               <Button asChild size="lg" className="text-lg px-8">

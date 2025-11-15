@@ -51,7 +51,7 @@ export function HomeRedirect() {
       <SidebarInset>
         <div className="flex min-h-screen items-center justify-center w-full">
           <div className="flex flex-col items-center gap-4">
-            <h1 className="text-3xl font-bold">AI Spreadsheet</h1>
+            <h1 className="text-3xl font-bold">Acc-xcel</h1>
             <p className="text-muted-foreground">
               Create your first spreadsheet to get started
             </p>

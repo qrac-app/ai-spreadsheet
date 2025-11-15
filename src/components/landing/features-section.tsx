@@ -12,7 +12,7 @@ const features = [
     icon: Zap,
     title: "AI-Powered Auto-Fill",
     description:
-      "Ask questions like \"What is the price of iPhone 15?\" and watch your spreadsheet fill automatically with real-time data.",
+      "Ask questions like \"What is the price of iPhone 15?\" and watch your Excel cells fill automatically with real-time data.",
   },
   {
     icon: Search,
@@ -30,7 +30,7 @@ const features = [
     icon: BarChart3,
     title: "Excel Import/Export",
     description:
-      "Import your existing spreadsheets or export your work to Excel format. Seamless compatibility with your workflow.",
+      "Import your existing Excel files or export your work to Excel format. Full compatibility with your existing Excel workflow.",
   },
   {
     icon: Globe,
@@ -58,7 +58,7 @@ export function FeaturesSection() {
             Everything you need to work smarter
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Powerful AI features that make data entry effortless
+            Accelerate your Excel workflow with powerful AI features
           </p>
         </div>
         <div className="mx-auto mt-8 grid max-w-sm gap-6 *:text-center md:mt-16 md:max-w-full md:grid-cols-2 lg:grid-cols-3">

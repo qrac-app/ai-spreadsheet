@@ -1,9 +1,9 @@
 const steps = [
   {
     number: 1,
-    title: "Create Your Spreadsheet",
+    title: "Create Your Excel Sheet",
     description:
-      "Set up your columns and rows. Define what data you want to collect.",
+      "Set up your columns and rows in Acc-xcel. Define what data you want to collect.",
   },
   {
     number: 2,
@@ -13,9 +13,9 @@ const steps = [
   },
   {
     number: 3,
-    title: "Watch It Fill",
+    title: "Watch It Accelerate",
     description:
-      "Cells populate automatically with accurate, up-to-date information from the web.",
+      "Excel cells populate automatically with accurate, up-to-date information from the web. Work faster than ever.",
   },
 ];
 
