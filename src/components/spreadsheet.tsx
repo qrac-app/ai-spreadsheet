@@ -34,7 +34,7 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
     cellMap,
   } = useSpreadsheetState({ spreadsheetId: currentSpreadsheetId });
 
-  const { handleStart } = useSpreadsheetActions({
+  const { handleStart, hasCredits } = useSpreadsheetActions({
     spreadsheetId: currentSpreadsheetId,
     headers,
     rows,
@@ -178,7 +178,7 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
           onDownload={handleDownloadExcel}
           onStartProcessing={handleStartProcessing}
           isProcessing={isProcessing}
-          canProcess={rows.length > 0}
+          canProcess={rows.length > 0 && hasCredits}
           onImportFileChange={handleImportFile}
           fileInputRef={fileInputRef}
           onToggleAiSidebar={() => setIsAiSidebarOpen((previous) => !previous)}

@@ -43,6 +43,7 @@ type AiSidebarProps = {
 
 export function AiSidebar({ spreadsheetId, onClose }: AiSidebarProps) {
   const getThread = useAction(api.chat.getOrCreateThread);
+  const canPerformOperation = useAction(api.credits.canPerformOperation);
   const sendMessageMutation = useMutation(
     api.chat.sendMessage
   ).withOptimisticUpdate(
@@ -137,6 +138,17 @@ export function AiSidebar({ spreadsheetId, onClose }: AiSidebarProps) {
       setInputStatus("submitted");
 
       try {
+        // Check credits via action before sending the message.
+        const creditCheck = await canPerformOperation({ requiredCredits: 1 });
+        if (!creditCheck.allowed) {
+          const errorMessage =
+            creditCheck.remaining === 0
+              ? "Insufficient credits. Please upgrade your plan to continue."
+              : (creditCheck.error ??
+                "Unable to check credits. Please try again.");
+          throw new Error(errorMessage);
+        }
+
         await sendMessageMutation({
           threadId,
           prompt,

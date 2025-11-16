@@ -4,6 +4,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext } from "@tanstack/react-router";
 import { getThemeServerFn } from "../lib/theme";
 import { ThemeProvider } from "../components/theme-provider";
+import { AutumnWrapper } from "../components/autumn-wrapper";
 
 import appCss from "../styles.css?url";
 
@@ -62,7 +63,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <ThemeProvider theme={theme}>
-          <AuthenticatedLayout>{children}</AuthenticatedLayout>
+          <AutumnWrapper>
+            <AuthenticatedLayout>{children}</AuthenticatedLayout>
+          </AutumnWrapper>
         </ThemeProvider>
         <Scripts />
       </body>

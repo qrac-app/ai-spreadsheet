@@ -5,6 +5,25 @@ import { aiAgent } from "./agent";
 import { createThread, listMessages } from "@convex-dev/agent";
 import { z } from "zod";
 import { Output } from "ai";
+import { checkCredits, trackCredits } from "./credits";
+import { Id } from "./_generated/dataModel";
+
+type JobStatus = "queued" | "processing" | "completed" | "failed";
+type CellStatus = "pending" | "processing" | "completed" | "error";
+
+function mapJobStatusToCellStatus(status: JobStatus): CellStatus {
+  switch (status) {
+    case "queued":
+      return "pending";
+    case "processing":
+      return "processing";
+    case "completed":
+      return "completed";
+    case "failed":
+    default:
+      return "error";
+  }
+}
 
 // Helper function to remove citation markers from text
 function removeCitations(text: string): string {
@@ -91,6 +110,82 @@ export const updateStatus = mutation({
   },
 });
 
+// Combined mutation to update both job and cell status to avoid transaction conflicts
+export const updateJobAndCell = mutation({
+  args: {
+    jobId: v.id("jobs"),
+    spreadsheetId: v.id("spreadsheets"),
+    row: v.number(),
+    col: v.number(),
+    status: v.union(
+      v.literal("queued"),
+      v.literal("processing"),
+      v.literal("completed"),
+      v.literal("failed")
+    ),
+    error: v.optional(v.string()),
+    cellStatus: v.optional(v.union(
+      v.literal("pending"),
+      v.literal("processing"),
+      v.literal("completed"),
+      v.literal("error")
+    )),
+    cellId: v.optional(v.id("cells")),
+  },
+  handler: async (ctx, args) => {
+    const targetCellStatus =
+      args.cellStatus ?? mapJobStatusToCellStatus(args.status);
+
+    // Update job
+    await ctx.db.patch(args.jobId, {
+      status: args.status,
+      error: args.error,
+    });
+
+    if (args.cellId) {
+      try {
+        await ctx.db.patch(args.cellId, {
+          status: targetCellStatus,
+          error: args.error,
+        });
+        return;
+      } catch (error) {
+        console.warn(
+          "[updateJobAndCell] Failed to patch cell via ID, falling back to row/col lookup",
+          { cellId: args.cellId, error }
+        );
+      }
+    }
+
+    // Update or create cell with new status via row/col lookup
+    const existing = await ctx.db
+      .query("cells")
+      .withIndex("by_spreadsheetId", (q) =>
+        q.eq("spreadsheetId", args.spreadsheetId)
+      )
+      .filter((q) =>
+        q.and(q.eq(q.field("row"), args.row), q.eq(q.field("col"), args.col))
+      )
+      .first();
+
+    if (existing) {
+      await ctx.db.patch(existing._id, {
+        status: targetCellStatus,
+        error: args.error,
+      });
+    } else {
+      await ctx.db.insert("cells", {
+        spreadsheetId: args.spreadsheetId,
+        row: args.row,
+        col: args.col,
+        value: "",
+        status: targetCellStatus,
+        error: args.error,
+      });
+    }
+  },
+});
+
 // Action to process a single job with AI
 export const processJob = action({
   args: { jobId: v.id("jobs") },
@@ -101,18 +196,50 @@ export const processJob = action({
       return;
     }
 
-    // Update job to processing
-    await ctx.runMutation(api.jobs.updateStatus, {
-      jobId: args.jobId,
-      status: "processing",
-    });
+    let cellId: Id<"cells"> | undefined;
+    try {
+      const cell = await ctx.runQuery(api.cells.get, {
+        spreadsheetId: job.spreadsheetId,
+        row: job.row,
+        col: job.col,
+      });
+      cellId = cell?._id;
+    } catch (error) {
+      console.warn("processJob: Unable to load cell before processing", {
+        jobId: args.jobId,
+        error,
+      });
+    }
 
-    // Update cell status to processing
-    await ctx.runMutation(api.cells.updateStatus, {
+    // Check if user has enough credits (1 credit per AI operation)
+    const creditCheck = await checkCredits(ctx, 1);
+    if (!creditCheck.allowed) {
+      const errorMessage = creditCheck.remaining === 0
+        ? "Insufficient credits. Please upgrade your plan to continue."
+        : "Unable to check credits. Please try again.";
+      
+      await ctx.runMutation(api.jobs.updateJobAndCell, {
+        jobId: args.jobId,
+        spreadsheetId: job.spreadsheetId,
+        row: job.row,
+        col: job.col,
+        status: "failed",
+        error: errorMessage,
+        cellStatus: "error",
+        cellId,
+      });
+      
+      throw new Error(errorMessage);
+    }
+
+    // Update job and cell status to processing in a single mutation to avoid conflicts
+    await ctx.runMutation(api.jobs.updateJobAndCell, {
+      jobId: args.jobId,
       spreadsheetId: job.spreadsheetId,
       row: job.row,
       col: job.col,
       status: "processing",
+      cellId,
     });
 
     try {
@@ -208,6 +335,9 @@ export const processJob = action({
         justification: justification || undefined,
       });
 
+      // Track credit usage (1 credit per AI operation)
+      await trackCredits(ctx, 1);
+
       // Mark job as completed
       await ctx.runMutation(api.jobs.updateStatus, {
         jobId: args.jobId,
@@ -217,20 +347,16 @@ export const processJob = action({
       const errorMessage =
         error instanceof Error ? error.message : "Unknown error";
 
-      // Update cell status to error
-      await ctx.runMutation(api.cells.updateStatus, {
+      // Update both job and cell status to error in single mutation
+      await ctx.runMutation(api.jobs.updateJobAndCell, {
+        jobId: args.jobId,
         spreadsheetId: job.spreadsheetId,
         row: job.row,
         col: job.col,
-        status: "error",
-        error: errorMessage,
-      });
-
-      // Mark job as failed
-      await ctx.runMutation(api.jobs.updateStatus, {
-        jobId: args.jobId,
         status: "failed",
         error: errorMessage,
+        cellStatus: "error",
+        cellId,
       });
     }
   },
@@ -324,6 +450,24 @@ export const clarifyCell = action({
 
     if (!job) {
       throw new Error("No job found for this cell");
+    }
+
+    // Check if user has enough credits (1 credit per AI operation)
+    const creditCheck = await checkCredits(ctx, 1);
+    if (!creditCheck.allowed) {
+      const errorMessage = creditCheck.remaining === 0
+        ? "Insufficient credits. Please upgrade your plan to continue."
+        : "Unable to check credits. Please try again.";
+      
+      await ctx.runMutation(api.cells.updateStatus, {
+        spreadsheetId: args.spreadsheetId,
+        row: args.row,
+        col: args.col,
+        status: "error",
+        error: errorMessage,
+      });
+      
+      throw new Error(errorMessage);
     }
 
     // Update cell status to processing
@@ -425,6 +569,9 @@ export const clarifyCell = action({
         sources: sources.length > 0 ? sources : undefined,
         justification: justification || undefined,
       });
+
+      // Track credit usage (1 credit per AI operation)
+      await trackCredits(ctx, 1);
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : "Unknown error";

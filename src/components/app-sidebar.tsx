@@ -46,8 +46,10 @@ import {
   ChevronsUpDown,
   Moon,
   Sun,
+  Settings,
 } from "lucide-react";
 import { useTheme } from "./theme-provider";
+import { CreditBalance } from "./credit-balance";
 
 // Helper to get spreadsheetId from route - can be on /s/$spreadsheetId or other routes
 function useCurrentSpreadsheetId() {
@@ -189,7 +191,10 @@ export default function AppSidebar() {
             )}
           </SidebarGroup>
         </SidebarContent>
-        <SidebarFooter className="p-1.5">
+        <SidebarFooter className="p-1.5 space-y-2">
+          <div className="px-1.5">
+            <CreditBalance />
+          </div>
           <SidebarMenu>
             <SidebarMenuItem>
               <DropdownMenu>
@@ -257,6 +262,13 @@ export default function AppSidebar() {
                       </div>
                     </div>
                   </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => navigate({ to: "/settings" })}
+                  >
+                    <Settings className="size-4" />
+                    Settings &amp; billing
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     onClick={() =>

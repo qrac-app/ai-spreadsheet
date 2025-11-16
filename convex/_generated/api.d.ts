@@ -9,8 +9,10 @@
  */
 
 import type * as agent from "../agent.js";
+import type * as autumn from "../autumn.js";
 import type * as cells from "../cells.js";
 import type * as chat from "../chat.js";
+import type * as credits from "../credits.js";
 import type * as jobs from "../jobs.js";
 import type * as processBatch from "../processBatch.js";
 import type * as spreadsheetState from "../spreadsheetState.js";
@@ -31,8 +33,10 @@ import type {
  */
 declare const fullApi: ApiFromModules<{
   agent: typeof agent;
+  autumn: typeof autumn;
   cells: typeof cells;
   chat: typeof chat;
+  credits: typeof credits;
   jobs: typeof jobs;
   processBatch: typeof processBatch;
   spreadsheetState: typeof spreadsheetState;
@@ -2883,4 +2887,5 @@ export declare const components: {
       };
     };
   };
+  autumn: {};
 };

@@ -16,6 +16,7 @@ import {
   vStreamArgs,
 } from "@convex-dev/agent";
 import { aiAgent, chatAgent } from "./agent";
+import { checkCredits } from "./credits";
 import type {
   ActionCtx,
   MutationCtx,
@@ -236,11 +237,16 @@ export const generateResponse = internalAction({
     userId: v.string(),
   },
   handler: async (ctx, args) => {
-    await chatAgent.generateText(
-      ctx,
-      { threadId: args.threadId, userId: args.userId },
-      { promptMessageId: args.promptMessageId }
-    );
+    try {
+      await chatAgent.generateText(
+        ctx,
+        { threadId: args.threadId, userId: args.userId },
+        { promptMessageId: args.promptMessageId }
+      );
+    } catch (error) {
+      console.error("Error generating AI response:", error);
+      throw error;
+    }
   },
 });
 
