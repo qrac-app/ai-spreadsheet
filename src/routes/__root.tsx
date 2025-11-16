@@ -27,6 +27,11 @@ export const Route = createRootRouteWithContext<{
     ],
     links: [
       {
+        rel: "icon",
+        href: "/accexcl-logo.png",
+        type: "image/png",
+      },
+      {
         rel: "stylesheet",
         href: appCss,
       },

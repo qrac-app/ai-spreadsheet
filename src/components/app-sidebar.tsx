@@ -120,14 +120,16 @@ export default function AppSidebar() {
 
   return (
     <>
-      <Sidebar variant="inset" className="!p-1.5">
+      <Sidebar variant="inset" className="p-1.5!">
         <SidebarHeader className="p-1.5">
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton size="lg">
-                <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-                  <FileSpreadsheet className="size-4" />
-                </div>
+                <img
+                  src="/accexcl-logo.png"
+                  alt="Acc-excl Logo"
+                  className="aspect-square size-7 rounded-lg object-cover"
+                />
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">Acc-xcel</span>
                   <span className="truncate text-xs">Your Workspace</span>

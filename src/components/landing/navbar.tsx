@@ -43,9 +43,12 @@ export function Navbar() {
                 aria-label="home"
                 className="flex items-center space-x-2"
               >
-                <span className="text-xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-                  Acc-excl
-                </span>
+                <img
+                  src="/accexcl-logo.png"
+                  alt="Acc-excl Logo"
+                  className="size-6"
+                />
+                <span className="text-xl font-bold text-primary">Acc-excl</span>
               </Link>
 
               <button
@@ -114,7 +117,7 @@ export function Navbar() {
                   size="sm"
                   className={cn(isScrolled && "lg:hidden")}
                 >
-                  <Link to="/sign-in">
+                  <Link to="/sign-in/$">
                     <span>Sign In</span>
                   </Link>
                 </Button>
@@ -123,7 +126,7 @@ export function Navbar() {
                   size="sm"
                   className={cn(isScrolled && "lg:hidden")}
                 >
-                  <Link to="/sign-up">
+                  <Link to="/sign-up/$">
                     <span>Sign Up</span>
                   </Link>
                 </Button>
@@ -132,7 +135,7 @@ export function Navbar() {
                   size="sm"
                   className={cn(isScrolled ? "lg:inline-flex" : "hidden")}
                 >
-                  <Link to="/sign-up">
+                  <Link to="/sign-up/$">
                     <span>Get Started</span>
                   </Link>
                 </Button>
@@ -144,4 +147,3 @@ export function Navbar() {
     </header>
   );
 }
-
