@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev --port 3000",
-    "build": "cross-env NODE_OPTIONS=--max-old-space-size=4096 vite build",
+    "build": "cross-env NODE_OPTIONS=--max-old-space-size=4096 vite build && convex deploy",
     "preview": "vite preview",
     "deploy": "cross-env NODE_OPTIONS=--max-old-space-size=4096 vite build && wrangler deploy",
     "test": "vitest run",
@@ -82,6 +82,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.2.4",
     "@cloudflare/vite-plugin": "^1.13.18",
+    "@netlify/vite-plugin-tanstack-start": "^1.1.12",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/react": "^16.2.0",
     "@types/node": "^22.10.2",

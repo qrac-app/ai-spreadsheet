@@ -5,6 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { defineConfig } from "vite";
 import path from "path";
+import netlify from '@netlify/vite-plugin-tanstack-start'
 
 const CLOUDFLARE_RUNTIME_STUB =
   'if (typeof globalThis !== "undefined" && typeof globalThis.Cloudflare === "undefined") {' +
@@ -25,6 +26,7 @@ const config = defineConfig({
     }),
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tailwindcss(),
+    netlify(),
     tanstackStart({
       prerender: {
         // Enable prerendering
