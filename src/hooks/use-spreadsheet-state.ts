@@ -20,6 +20,7 @@ export const useSpreadsheetState = ({
   const [isInitialized, setIsInitialized] = useState(false);
   const [columnWidths, setColumnWidths] = useState<number[]>([]);
   const [columnPrompts, setColumnPrompts] = useState<(string | undefined)[]>([]);
+  const [columnTools, setColumnTools] = useState<(string[] | undefined)[]>([]);
 
   const cells =
     useQuery(api.cells.getAll, spreadsheetId ? { spreadsheetId } : "skip") ||
@@ -76,10 +77,23 @@ export const useSpreadsheetState = ({
         setRows(currentSpreadsheet.rows);
         // Load column prompts if available
         if (currentSpreadsheet.columnPrompts) {
-          setColumnPrompts(currentSpreadsheet.columnPrompts);
+          // Convert null to undefined for state
+          const prompts = currentSpreadsheet.columnPrompts.map((p) => p ?? undefined);
+          setColumnPrompts(prompts);
         } else {
           // Initialize empty prompts array
           setColumnPrompts(new Array(currentSpreadsheet.headers.length).fill(undefined));
+        }
+        // Load column tools if available, default to web-search for each column
+        if (currentSpreadsheet.columnTools) {
+          // Ensure each column has at least web-search as default if empty, and convert null to undefined
+          const toolsWithDefaults = currentSpreadsheet.columnTools.map((tools) =>
+            tools && tools.length > 0 ? tools : ["web-search"]
+          );
+          setColumnTools(toolsWithDefaults);
+        } else {
+          // Initialize with web-search as default for all columns
+          setColumnTools(new Array(currentSpreadsheet.headers.length).fill(["web-search"]));
         }
         // Initialize column widths if not set (default 200px)
         if (columnWidths.length !== currentSpreadsheet.headers.length) {
@@ -98,6 +112,7 @@ export const useSpreadsheetState = ({
         ]);
         setColumnWidths([200, 200, 200, 200]);
         setColumnPrompts([undefined, undefined, undefined, undefined]);
+        setColumnTools([["web-search"], ["web-search"], ["web-search"], ["web-search"]]);
       }
 
       lastSavedStateRef.current = {
@@ -195,9 +210,11 @@ export const useSpreadsheetState = ({
     }
 
     const timeoutId = setTimeout(() => {
+      // Convert undefined to null for database
+      const promptsForDb = columnPrompts.map((p) => p ?? null);
       updateSpreadsheet({
         id: spreadsheetId,
-        columnPrompts: columnPrompts,
+        columnPrompts: promptsForDb,
       }).catch((error) => {
         console.error("Error updating column prompts:", error);
       });
@@ -205,6 +222,26 @@ export const useSpreadsheetState = ({
 
     return () => clearTimeout(timeoutId);
   }, [columnPrompts, spreadsheetId, isInitialized, updateSpreadsheet]);
+
+  // Save column tools when they change
+  useEffect(() => {
+    if (!isInitialized || isLoadingRef.current || !spreadsheetId) {
+      return;
+    }
+
+    const timeoutId = setTimeout(() => {
+      // Convert undefined to null for database
+      const toolsForDb = columnTools.map((t) => t ?? null);
+      updateSpreadsheet({
+        id: spreadsheetId,
+        columnTools: toolsForDb,
+      }).catch((error) => {
+        console.error("Error updating column tools:", error);
+      });
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
+  }, [columnTools, spreadsheetId, isInitialized, updateSpreadsheet]);
 
   const updateColumnPrompt = (colIndex: number, prompt: string) => {
     const newPrompts = [...columnPrompts];
@@ -214,6 +251,17 @@ export const useSpreadsheetState = ({
     }
     newPrompts[colIndex] = prompt || undefined;
     setColumnPrompts(newPrompts);
+  };
+
+  const updateColumnTools = (colIndex: number, tools: string[]) => {
+    const newTools = [...columnTools];
+    // Ensure array is long enough
+    while (newTools.length <= colIndex) {
+      newTools.push(undefined);
+    }
+    // If tools array is empty, default to web-search
+    newTools[colIndex] = tools.length > 0 ? tools : ["web-search"];
+    setColumnTools(newTools);
   };
 
   return {
@@ -227,6 +275,8 @@ export const useSpreadsheetState = ({
     setColumnWidths,
     columnPrompts,
     updateColumnPrompt,
+    columnTools,
+    updateColumnTools,
     cellMap,
     isInitialized,
   };

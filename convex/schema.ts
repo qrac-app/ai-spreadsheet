@@ -44,6 +44,7 @@ export default defineSchema({
     name: v.string(),
     headers: v.array(v.string()),
     columnPrompts: v.optional(v.array(v.union(v.string(), v.null()))),
+    columnTools: v.optional(v.array(v.union(v.array(v.string()), v.null()))),
     rows: v.array(
       v.object({
         rowIndex: v.number(),

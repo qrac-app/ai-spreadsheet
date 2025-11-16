@@ -25,6 +25,7 @@ import {
   Search,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import { AIToolsMultiselect } from "@/components/ui/ai-tools-multiselect";
 
 interface ColumnHeaderPopoverProps {
   open: boolean;
@@ -43,6 +44,8 @@ interface ColumnHeaderPopoverProps {
   onSaveAndRun?: (colIndex: number) => void;
   columnPrompt?: string;
   onColumnPromptChange: (colIndex: number, prompt: string) => void;
+  columnTools?: string[];
+  onColumnToolsChange: (colIndex: number, tools: string[]) => void;
   children: React.ReactNode;
 }
 
@@ -63,17 +66,25 @@ export function ColumnHeaderPopover({
   onSaveAndRun,
   columnPrompt,
   onColumnPromptChange,
+  columnTools = [],
+  onColumnToolsChange,
   children,
 }: ColumnHeaderPopoverProps) {
   const [inputValue, setInputValue] = useState(header);
   const [aiPrompt, setAiPrompt] = useState(columnPrompt || "");
+  const [selectedTools, setSelectedTools] = useState<string[]>(
+    columnTools && columnTools.length > 0 ? columnTools : ["web-search"]
+  );
 
   useEffect(() => {
     if (open) {
       setInputValue(header);
       setAiPrompt(columnPrompt || "");
+      setSelectedTools(
+        columnTools && columnTools.length > 0 ? columnTools : ["web-search"]
+      );
     }
-  }, [open, header, columnPrompt]);
+  }, [open, header, columnPrompt, columnTools]);
 
   const handlePopoverOpenChange = (nextOpen: boolean) => {
     if (!nextOpen && open) {
@@ -83,6 +94,10 @@ export function ColumnHeaderPopover({
       // Save AI prompt when closing
       if (aiPrompt !== (columnPrompt || "")) {
         onColumnPromptChange(colIndex, aiPrompt);
+      }
+      // Save AI tools when closing
+      if (JSON.stringify(selectedTools) !== JSON.stringify(columnTools || [])) {
+        onColumnToolsChange(colIndex, selectedTools);
       }
     }
     onOpenChange(nextOpen);
@@ -152,6 +167,21 @@ export function ColumnHeaderPopover({
                 </SelectItem>
               </SelectContent>
             </Select>
+          </div>
+
+          {/* AI Tools */}
+          <div className="space-y-1">
+            <label className="text-[10px] text-muted-foreground">
+              AI Tools
+            </label>
+            <AIToolsMultiselect
+              selectedTools={selectedTools}
+              onSelectionChange={(tools) => {
+                setSelectedTools(tools);
+                // Save immediately (debounced by parent)
+                onColumnToolsChange(colIndex, tools);
+              }}
+            />
           </div>
 
           {/* AI Prompt */}

@@ -28,6 +28,8 @@ interface SpreadsheetTableProps {
   onResizeStart: (e: React.MouseEvent, colIndex: number) => void;
   columnPrompts?: (string | undefined)[];
   onColumnPromptChange: (colIndex: number, prompt: string) => void;
+  columnTools?: (string[] | undefined)[];
+  onColumnToolsChange: (colIndex: number, tools: string[]) => void;
   onAddColumn: () => void;
 }
 
@@ -51,6 +53,8 @@ export function SpreadsheetTable({
   onResizeStart,
   columnPrompts,
   onColumnPromptChange,
+  columnTools,
+  onColumnToolsChange,
   onAddColumn,
 }: SpreadsheetTableProps) {
   return (
@@ -102,6 +106,8 @@ export function SpreadsheetTable({
                 onResizeStart={onResizeStart}
                 columnPrompt={columnPrompts?.[colIndex]}
                 onColumnPromptChange={onColumnPromptChange}
+                columnTools={columnTools?.[colIndex]}
+                onColumnToolsChange={onColumnToolsChange}
               />
             ))}
             {/* Add Column button - sticky to the right */}

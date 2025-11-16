@@ -31,6 +31,8 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
     setColumnWidths,
     columnPrompts,
     updateColumnPrompt,
+    columnTools,
+    updateColumnTools,
     cellMap,
   } = useSpreadsheetState({ spreadsheetId: currentSpreadsheetId });
 
@@ -76,6 +78,8 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
     setColumnWidths([...columnWidths, 200]);
     // Add undefined prompt for new column (will be saved automatically)
     updateColumnPrompt(headers.length, "");
+    // Set web-search as default tool for new column
+    updateColumnTools(headers.length, ["web-search"]);
   };
 
   const deleteColumn = (colIndex: number) => {
@@ -96,6 +100,19 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
     // Clear the last column's prompt
     if (columnPrompts.length > 0) {
       updateColumnPrompt(columnPrompts.length - 1, "");
+    }
+    // Update tools array - shift tools after deleted column
+    for (let i = colIndex + 1; i < columnTools.length; i++) {
+      const tools = columnTools[i];
+      if (tools !== undefined) {
+        updateColumnTools(i - 1, tools);
+      } else {
+        updateColumnTools(i - 1, []);
+      }
+    }
+    // Clear the last column's tools
+    if (columnTools.length > 0) {
+      updateColumnTools(columnTools.length - 1, []);
     }
   };
 
@@ -204,6 +221,8 @@ export default function Spreadsheet({ spreadsheetId }: SpreadsheetProps) {
             onResizeStart={handleResizeStart}
             columnPrompts={columnPrompts}
             onColumnPromptChange={updateColumnPrompt}
+            columnTools={columnTools}
+            onColumnToolsChange={updateColumnTools}
             onAddColumn={addColumn}
           />
           <div className="flex flex-row items-center gap-4">

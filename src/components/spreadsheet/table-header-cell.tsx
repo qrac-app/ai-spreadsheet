@@ -21,6 +21,8 @@ interface TableHeaderCellProps {
   onResizeStart: (e: React.MouseEvent, colIndex: number) => void;
   columnPrompt?: string;
   onColumnPromptChange: (colIndex: number, prompt: string) => void;
+  columnTools?: string[];
+  onColumnToolsChange: (colIndex: number, tools: string[]) => void;
   isIndexColumn?: boolean;
 }
 
@@ -41,6 +43,8 @@ export function TableHeaderCell({
   onResizeStart,
   columnPrompt,
   onColumnPromptChange,
+  columnTools,
+  onColumnToolsChange,
   isIndexColumn = false,
 }: TableHeaderCellProps) {
   const [popoverOpen, setPopoverOpen] = useState(false);
@@ -103,6 +107,8 @@ export function TableHeaderCell({
           onClearColumn={onClearColumn}
           columnPrompt={columnPrompt}
           onColumnPromptChange={onColumnPromptChange}
+          columnTools={columnTools}
+          onColumnToolsChange={onColumnToolsChange}
             >
           <div
             className="flex-1 font-semibold text-sm px-1 cursor-pointer hover:bg-muted/80 hover:underline rounded min-w-0 truncate"

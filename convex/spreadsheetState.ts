@@ -86,6 +86,7 @@ export const update = mutation({
     name: v.optional(v.string()),
     headers: v.optional(v.array(v.string())),
     columnPrompts: v.optional(v.array(v.union(v.string(), v.null()))),
+    columnTools: v.optional(v.array(v.union(v.array(v.string()), v.null()))),
     rows: v.optional(
       v.array(
         v.object({
@@ -114,6 +115,7 @@ export const update = mutation({
     if (args.name !== undefined) updates.name = args.name;
     if (args.headers !== undefined) updates.headers = args.headers;
     if (args.columnPrompts !== undefined) updates.columnPrompts = args.columnPrompts;
+    if (args.columnTools !== undefined) updates.columnTools = args.columnTools;
     if (args.rows !== undefined) updates.rows = args.rows;
 
     await ctx.db.patch(args.id, updates);

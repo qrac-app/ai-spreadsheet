@@ -1,7 +1,7 @@
 import { mutation, query, action } from "./_generated/server";
 import { v } from "convex/values";
 import { api, components } from "./_generated/api";
-import { aiAgent } from "./agent";
+import { aiAgent, createAgentWithTools } from "./agent";
 import { createThread, listMessages } from "@convex-dev/agent";
 import { z } from "zod";
 import { Output } from "ai";
@@ -243,6 +243,19 @@ export const processJob = action({
     });
 
     try {
+      // Get spreadsheet to access columnTools
+      const spreadsheet = await ctx.runQuery(api.spreadsheetState.get, {
+        id: job.spreadsheetId,
+      });
+      
+      // Get selected tools for this column (if any)
+      const selectedTools = spreadsheet?.columnTools?.[job.col] || [];
+      
+      // Create agent with selected tools
+      const agent = selectedTools.length > 0 
+        ? createAgentWithTools(selectedTools)
+        : aiAgent; // Use default agent if no tools selected
+      
       // Use AI to fetch data with structured output
       // Use custom prompt if available, otherwise fall back to default template
       const queryText = job.customPrompt 
@@ -265,7 +278,7 @@ export const processJob = action({
         sources: z.array(z.string()).optional().describe("URLs of sources used to find this information"),
       });
 
-      const result = await aiAgent.generateText(
+      const result = await agent.generateText(
         ctx,
         { threadId },
         {
@@ -335,8 +348,12 @@ export const processJob = action({
         justification: justification || undefined,
       });
 
-      // Track credit usage (1 credit per AI operation)
-      await trackCredits(ctx, 1);
+      // Track credit usage
+      // Firecrawl costs 2 credits, regular operations cost 1 credit
+      // Check if Firecrawl is in the selected tools for this column
+      const firecrawlUsed = selectedTools.includes("firecrawl");
+      const creditsToTrack = firecrawlUsed ? 2 : 1;
+      await trackCredits(ctx, creditsToTrack);
 
       // Mark job as completed
       await ctx.runMutation(api.jobs.updateStatus, {
@@ -479,6 +496,14 @@ export const clarifyCell = action({
     });
 
     try {
+      // Get selected tools for this column (if any)
+      const selectedTools = spreadsheet?.columnTools?.[args.col] || [];
+      
+      // Create agent with selected tools
+      const agent = selectedTools.length > 0 
+        ? createAgentWithTools(selectedTools)
+        : aiAgent; // Use default agent if no tools selected
+      
       let threadId = job.threadId;
 
       // If no thread exists, create a new one
@@ -500,7 +525,7 @@ export const clarifyCell = action({
       });
 
       // Continue the conversation with clarification
-      const result = await aiAgent.generateText(
+      const result = await agent.generateText(
         ctx,
         { threadId },
         {
@@ -570,8 +595,12 @@ export const clarifyCell = action({
         justification: justification || undefined,
       });
 
-      // Track credit usage (1 credit per AI operation)
-      await trackCredits(ctx, 1);
+      // Track credit usage
+      // Firecrawl costs 2 credits, regular operations cost 1 credit
+      // Check if Firecrawl is in the selected tools for this column
+      const firecrawlUsed = selectedTools.includes("firecrawl");
+      const creditsToTrack = firecrawlUsed ? 2 : 1;
+      await trackCredits(ctx, creditsToTrack);
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : "Unknown error";
