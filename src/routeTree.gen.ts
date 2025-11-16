@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
+import { Route as ApiSentryTunnelRouteImport } from './routes/api.sentry-tunnel'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppSSpreadsheetIdRouteImport } from './routes/_app.s.$spreadsheetId'
 
@@ -35,6 +36,11 @@ const SignInSplatRoute = SignInSplatRouteImport.update({
   path: '/sign-in/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSentryTunnelRoute = ApiSentryTunnelRouteImport.update({
+  id: '/api/sentry-tunnel',
+  path: '/api/sentry-tunnel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -49,6 +55,7 @@ const AppSSpreadsheetIdRoute = AppSSpreadsheetIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/settings': typeof AppSettingsRoute
+  '/api/sentry-tunnel': typeof ApiSentryTunnelRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/s/$spreadsheetId': typeof AppSSpreadsheetIdRoute
@@ -56,6 +63,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/settings': typeof AppSettingsRoute
+  '/api/sentry-tunnel': typeof ApiSentryTunnelRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/s/$spreadsheetId': typeof AppSSpreadsheetIdRoute
@@ -65,6 +73,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/_app/settings': typeof AppSettingsRoute
+  '/api/sentry-tunnel': typeof ApiSentryTunnelRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/_app/s/$spreadsheetId': typeof AppSSpreadsheetIdRoute
@@ -74,16 +83,24 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/settings'
+    | '/api/sentry-tunnel'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/s/$spreadsheetId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/settings' | '/sign-in/$' | '/sign-up/$' | '/s/$spreadsheetId'
+  to:
+    | '/'
+    | '/settings'
+    | '/api/sentry-tunnel'
+    | '/sign-in/$'
+    | '/sign-up/$'
+    | '/s/$spreadsheetId'
   id:
     | '__root__'
     | '/'
     | '/_app'
     | '/_app/settings'
+    | '/api/sentry-tunnel'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/_app/s/$spreadsheetId'
@@ -92,6 +109,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
+  ApiSentryTunnelRoute: typeof ApiSentryTunnelRoute
   SignInSplatRoute: typeof SignInSplatRoute
   SignUpSplatRoute: typeof SignUpSplatRoute
 }
@@ -126,6 +144,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/sentry-tunnel': {
+      id: '/api/sentry-tunnel'
+      path: '/api/sentry-tunnel'
+      fullPath: '/api/sentry-tunnel'
+      preLoaderRoute: typeof ApiSentryTunnelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/settings': {
       id: '/_app/settings'
       path: '/settings'
@@ -158,6 +183,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
+  ApiSentryTunnelRoute: ApiSentryTunnelRoute,
   SignInSplatRoute: SignInSplatRoute,
   SignUpSplatRoute: SignUpSplatRoute,
 }

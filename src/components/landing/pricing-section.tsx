@@ -29,6 +29,12 @@ type Plan = {
   buttonDisabled?: boolean;
 };
 
+type FeatureRow = {
+  id: string;
+  label: string;
+  getValue: (plan: Plan) => string | null;
+};
+
 // NOTE: Keeping our original hard-coded plans around for future use / experiments.
 // These mirror the marketing copy and features we had before wiring this up to Autumn.
 export const STATIC_PRICING_PLANS: Plan[] = [
@@ -90,7 +96,6 @@ export const STATIC_PRICING_PLANS: Plan[] = [
       "Unlimited columns per project",
       "Unlimited rows per project",
       "Invite team members",
-      "Live chat + Founder's phone number",
       "Support & Feature Priority",
       "Custom Integrations",
     ],
@@ -226,6 +231,109 @@ export function PricingSection({ variant = "landing" }: PricingSectionProps) {
     };
   });
 
+  const FEATURE_ROWS: FeatureRow[] = [
+    {
+      id: "usage",
+      label: "Included tokens / usage",
+      getValue: (plan) =>
+        plan.features.find(
+          (feature) =>
+            feature.includes("tokens included") ||
+            feature.includes("Pay per AI credits usage")
+        ) ?? null,
+    },
+    {
+      id: "topup",
+      label: "Credit top-up fee",
+      getValue: (plan) =>
+        plan.features.find((feature) =>
+          feature.toLowerCase().includes("credit top-up fee")
+        ) ?? null,
+    },
+    {
+      id: "speed",
+      label: "Processing speed",
+      getValue: (plan) =>
+        plan.features.find((feature) => {
+          const lower = feature.toLowerCase();
+          return lower.includes("processing") || lower.includes("speed");
+        }) ?? null,
+    },
+    {
+      id: "priority",
+      label: "Priority",
+      getValue: (plan) =>
+        plan.features.find((feature) =>
+          feature.toLowerCase().includes("priority")
+        ) ?? null,
+    },
+    {
+      id: "projects",
+      label: "Projects",
+      getValue: (plan) =>
+        plan.features.find((feature) =>
+          feature.toLowerCase().includes("projects")
+        ) ?? null,
+    },
+    {
+      id: "columns",
+      label: "Columns per project",
+      getValue: (plan) =>
+        plan.features.find((feature) =>
+          feature.toLowerCase().includes("columns per project")
+        ) ?? null,
+    },
+    {
+      id: "rows",
+      label: "Rows per project",
+      getValue: (plan) =>
+        plan.features.find((feature) =>
+          feature.toLowerCase().includes("rows per project")
+        ) ?? null,
+    },
+    {
+      id: "team",
+      label: "Invite team members",
+      getValue: (plan) =>
+        plan.features.find((feature) =>
+          feature.toLowerCase().includes("invite team members")
+        ) ?? null,
+    },
+    {
+      id: "support",
+      label: "Support",
+      getValue: (plan) =>
+        plan.features.find((feature) =>
+          feature.toLowerCase().includes("support")
+        ) ?? null,
+    },
+    {
+      id: "priority_support",
+      label: "Support & feature priority",
+      getValue: (plan) =>
+        plan.features.find((feature) =>
+          feature.toLowerCase().includes("feature priority")
+        ) ?? null,
+    },
+    {
+      id: "integrations",
+      label: "Custom integrations",
+      getValue: (plan) =>
+        plan.features.find((feature) =>
+          feature.toLowerCase().includes("integrations")
+        ) ?? null,
+    },
+  ];
+
+  const getUnmappedFeatures = (plan: Plan) => {
+    const mapped = new Set(
+      FEATURE_ROWS.map((row) => row.getValue(plan)).filter(
+        (value): value is string => Boolean(value)
+      )
+    );
+    return plan.features.filter((feature) => !mapped.has(feature));
+  };
+
   return (
     <section
       id={isSettings ? undefined : "pricing"}
@@ -306,8 +414,42 @@ export function PricingSection({ variant = "landing" }: PricingSectionProps) {
                       </p>
                     )}
                     <ul className="space-y-3">
-                      {plan.features.map((feature, index) => (
-                        <li key={index} className="flex items-start gap-3">
+                      {FEATURE_ROWS.map((row) => {
+                        const anyPlanHasValue = plans.some(
+                          (p) => row.getValue(p) != null
+                        );
+                        if (!anyPlanHasValue) return null;
+
+                        const value = row.getValue(plan);
+                        const hasFeature = Boolean(value);
+                        const text = value ?? row.label;
+
+                        return (
+                          <li
+                            key={row.id}
+                            className={`flex items-start gap-3 ${
+                              !hasFeature ? "opacity-60" : ""
+                            }`}
+                          >
+                            <Check
+                              className={`mt-0.5 size-5 shrink-0 ${
+                                hasFeature
+                                  ? "text-primary"
+                                  : "text-muted-foreground/40"
+                              }`}
+                            />
+                            <span
+                              className={`text-sm ${
+                                !hasFeature ? "line-through" : ""
+                              }`}
+                            >
+                              {text}
+                            </span>
+                          </li>
+                        );
+                      })}
+                      {getUnmappedFeatures(plan).map((feature, index) => (
+                        <li key={`extra-${index}`} className="flex items-start gap-3">
                           <Check className="mt-0.5 size-5 shrink-0 text-primary" />
                           <span className="text-sm">{feature}</span>
                         </li>
