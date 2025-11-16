@@ -81,7 +81,6 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.2.4",
-    "@cloudflare/vite-plugin": "^1.13.18",
     "@netlify/vite-plugin-tanstack-start": "^1.1.12",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/react": "^16.2.0",
@@ -96,7 +95,6 @@
     "typescript": "^5.7.2",
     "vite": "^7.1.7",
     "vitest": "^3.0.5",
-    "web-vitals": "^5.1.0",
-    "wrangler": "^4.45.3"
+    "web-vitals": "^5.1.0"
   }
 }

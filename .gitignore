@@ -13,3 +13,6 @@ count.txt
 todos.json
 
 
+
+# Local Netlify folder
+.netlify
