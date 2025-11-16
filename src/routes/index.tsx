@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Authenticated, Unauthenticated, AuthLoading } from "convex/react";
 import { Navbar } from "../components/landing/navbar";
 import { HeroSection } from "../components/landing/hero-section";
+import { PoweredBySection } from "../components/landing/powered-by-section";
 import { FeaturesSection } from "../components/landing/features-section";
 import { HowItWorksSection } from "../components/landing/how-it-works-section";
 import { PricingSection } from "../components/landing/pricing-section";
@@ -37,6 +38,7 @@ function LandingPage() {
     <div className="min-h-screen bg-background">
       <Navbar />
       <HeroSection />
+      <PoweredBySection />
       <FeaturesSection />
       <HowItWorksSection />
       <PricingSection />
