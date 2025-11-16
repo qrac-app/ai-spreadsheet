@@ -6,7 +6,7 @@
     "dev": "vite dev --port 3000",
     "build": "cross-env NODE_OPTIONS=--max-old-space-size=4096 vite build && convex deploy",
     "preview": "vite preview",
-    "deploy": "cross-env NODE_OPTIONS=--max-old-space-size=4096 vite build && wrangler deploy",
+    "deploy": "cross-env NODE_OPTIONS=--max-old-space-size=4096 vite build && netlify deploy",
     "test": "vitest run",
     "format": "biome format",
     "lint": "biome lint",
