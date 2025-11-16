@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { usePricingTable } from "autumn-js/react";
+import { useCustomer, usePricingTable, CheckoutDialog } from "autumn-js/react";
 import { Button } from "../ui/button";
 import {
   Card,
@@ -27,6 +27,8 @@ type Plan = {
   everythingFrom?: string;
   isCurrent?: boolean;
   buttonDisabled?: boolean;
+  // Optional Autumn product metadata, used for checkout/upgrade flows
+  productId?: string;
 };
 
 type FeatureRow = {
@@ -83,7 +85,7 @@ export const STATIC_PRICING_PLANS: Plan[] = [
     recommendText: "Most Popular",
   },
   {
-    name: "Business",
+    name: "Ultra",
     description: "For businesses looking to scale their operations",
     price: "$249",
     period: "/month",
@@ -113,6 +115,7 @@ type PricingSectionProps = {
 export function PricingSection({ variant = "landing" }: PricingSectionProps) {
   const isSettings = variant === "settings";
   const { products, isLoading, error } = usePricingTable();
+  const { checkout } = useCustomer();
 
   const heading = isSettings ? (
     <>
@@ -228,6 +231,7 @@ export function PricingSection({ variant = "landing" }: PricingSectionProps) {
       buttonText,
       buttonVariant,
       buttonDisabled,
+      productId: product.id,
     };
   });
 
@@ -449,7 +453,10 @@ export function PricingSection({ variant = "landing" }: PricingSectionProps) {
                         );
                       })}
                       {getUnmappedFeatures(plan).map((feature, index) => (
-                        <li key={`extra-${index}`} className="flex items-start gap-3">
+                        <li
+                          key={`extra-${index}`}
+                          className="flex items-start gap-3"
+                        >
                           <Check className="mt-0.5 size-5 shrink-0 text-primary" />
                           <span className="text-sm">{feature}</span>
                         </li>
@@ -460,6 +467,19 @@ export function PricingSection({ variant = "landing" }: PricingSectionProps) {
                         variant={plan.buttonVariant}
                         className="w-full mt-6"
                         disabled
+                      >
+                        {plan.buttonText}
+                      </Button>
+                    ) : isSettings && plan.productId ? (
+                      <Button
+                        variant={plan.buttonVariant}
+                        className="w-full mt-6"
+                        onClick={() =>
+                          checkout({
+                            productId: plan.productId!,
+                            dialog: CheckoutDialog,
+                          })
+                        }
                       >
                         {plan.buttonText}
                       </Button>
