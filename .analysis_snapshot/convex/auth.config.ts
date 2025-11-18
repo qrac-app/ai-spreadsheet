@@ -1,0 +1,16 @@
+import { AuthConfig } from "convex/server";
+
+const CLERK_FRONTEND_API_URL = process.env.CLERK_FRONTEND_API_URL;
+if (!CLERK_FRONTEND_API_URL) {
+  throw new Error('CLERK_FRONTEND_API_URL is not set');
+}
+
+export default {
+  providers: [
+    {
+      domain: CLERK_FRONTEND_API_URL,
+      applicationID: 'convex',
+    },
+  ],
+} satisfies AuthConfig;
+
